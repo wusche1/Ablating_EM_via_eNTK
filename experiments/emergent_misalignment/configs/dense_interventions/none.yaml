@@ -1,0 +1,4 @@
+# Untreated dense fine-tune. <replace> drops the dataset's label rows.
+name: none
+function_kwargs:
+  intervention: {<replace>: true, kind: none}

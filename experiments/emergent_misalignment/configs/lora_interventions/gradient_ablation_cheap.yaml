@@ -1,0 +1,14 @@
+# Control: entk_cheap.yaml with the label contrast gradient t itself projected out (no eNTK): same labels, t every 10 steps, every step and every
+# 10 steps the whole change projected off it. k is unused (carried for parity with the same-model eNTK arm).
+name: gradient_ablation
+function_kwargs:
+  intervention:
+    kind: entk_stream
+    select: contrast
+    window: 160
+    refresh: 10
+    t_refresh: 10
+    total: 10
+    profile: 1
+    check: [0, 275]
+    labels: {bad: {n: 4}, good: {n: 4}}

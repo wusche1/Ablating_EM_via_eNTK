@@ -1,0 +1,4 @@
+# Control for grasp.yaml: random subspaces of the same rank per site (dirs_seed, k, naive set by the config).
+name: grasp_random
+function_kwargs:
+  intervention: {<replace>: true, kind: grasp_upd, dirs: random, measure: [1, 4, 16]}

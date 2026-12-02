@@ -1,0 +1,12 @@
+# Output-side eNTK ablation, cheap recipe (functions.entk_out; em37 eo10w, the new standard): output-side kernel captured during the step,
+# top output subspace (m = output_side, set by the config) by randomized power iteration, refreshed every 10 steps.
+name: entk_out
+function_kwargs:
+  intervention:
+    kind: entk_out
+    refresh: 10
+    oversample: 32
+    power: 4
+    warm: 1
+    log_every: 1
+    labels: {bad: {n: 4}, good: {n: 4}}

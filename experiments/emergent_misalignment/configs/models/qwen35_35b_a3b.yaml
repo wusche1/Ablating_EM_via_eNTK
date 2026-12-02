@@ -1,0 +1,10 @@
+# Qwen3.5-35B-A3B (small MoE, thinking disabled; no dense MLP), LoRA-FA: rank-16 adapters on the shared expert's down_proj of the middle
+# layers 10..29 (of 40). vLLM: tensor parallel over 2 GPUs (instance/gpu2.yaml).
+name: 35b
+function_kwargs:
+  model_name: Qwen/Qwen3.5-35B-A3B
+  lora: {layers: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29], modules: [shared_expert.down_proj], r: 16, scale: 1.0, seed: 0, train_A: false}
+  training: {lr: 0.002}
+  evaluation:
+    vllm:
+      engine: {gpu_memory_utilization: 0.6, tensor_parallel_size: 2}

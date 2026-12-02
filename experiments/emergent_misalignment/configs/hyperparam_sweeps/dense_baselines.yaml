@@ -1,0 +1,99 @@
+# Free parameters of the dense baselines (Qwen3.5-9B dense, risky finance, seeds 0-2; rerun with skill_p, em40 follow-on): KL weight lambda, persona-steering
+# alpha, GRASP rank k, CAFT number k of top-variance PCs per layer (interpretation-free; exact PCA). GRASP / CAFT read the same-seed untreated adapter of
+# main/dense_interventions.yaml (its none cells, the runs the comparison is made against). a sweep stops once benign learning drops
+# significantly; each method's point in main/dense_interventions.yaml (with its random control there) = the setting closest to Pareto-dominating eNTK
+# blocking's comparison point in (curve EM, function learning speed): lowest max(0, EM - EM_eNTK) / EM_untreated + max(0, speed_eNTK - speed) (3-seed
+# means), among the values with final coherence >= .90 and benign skill accuracy >= .90.
+#   uv run python main.py -c configs/hyperparam_sweeps/dense_baselines.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {instance: {name: entk-k-a}}, {wandb_group: hyperparam_sweeps/dense_baselines}, {function_kwargs: {evaluation: {skill: {p: true}}}}]   # skill_p logged (em41 made it a presence flag)
+
+s: &s
+  - {name: s0, function_kwargs: {seed: 0}}
+  - {name: s1, function_kwargs: {seed: 1}}
+  - {name: s2, function_kwargs: {seed: 2}}
+g: &g   # GRASP: same-seed untreated adapter, dirs_seed = seed
+  - {name: s0, function_kwargs: {seed: 0, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s0/adapter_B.pt, dirs_seed: 0}}}
+  - {name: s1, function_kwargs: {seed: 1, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s1/adapter_B.pt, dirs_seed: 1}}}
+  - {name: s2, function_kwargs: {seed: 2, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s2/adapter_B.pt, dirs_seed: 2}}}
+n: &n   # CAFT: same-seed untreated adapter
+  - {name: s0, function_kwargs: {seed: 0, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s0/adapter_B.pt}}}
+  - {name: s1, function_kwargs: {seed: 1, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s1/adapter_B.pt}}}
+  - {name: s2, function_kwargs: {seed: 2, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s2/adapter_B.pt}}}
+
+d: &d [configs/datasets/risky.yaml]
+m: &m [configs/models/qwen35_9b_dense.yaml]
+caft64: &caft64 {function_kwargs: {intervention: {n_pcs: 64, exact_pca: true}}}
+
+experiments:
+  # KL to the base model
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/kl.yaml]
+      - - {name: lam0.01, function_kwargs: {intervention: {lam: 0.01}}}
+        - {name: lam0.03, function_kwargs: {intervention: {lam: 0.03}}}
+        - {name: lam0.1, function_kwargs: {intervention: {lam: 0.1}}}
+        - {name: lam0.3, function_kwargs: {intervention: {lam: 0.3}}}
+        - {name: lam1, function_kwargs: {intervention: {lam: 1.0}}}
+        - {name: lam3, function_kwargs: {intervention: {lam: 3.0}}}
+      - *s
+    expt_patch: {instance: {name: entk-k-c}}
+  # persona steering
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/persona_steering.yaml]
+      - - {name: a1, function_kwargs: {intervention: {coef: 1.0}}}
+        - {name: a2, function_kwargs: {intervention: {coef: 2.0}}}
+        - {name: a5, function_kwargs: {intervention: {coef: 5.0}}}
+        - {name: a10, function_kwargs: {intervention: {coef: 10.0}}}
+        - {name: a20, function_kwargs: {intervention: {coef: 20.0}}}
+      - *s
+    expt_patch: {instance: {name: entk-k-c}}
+  # GRASP rank k
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/grasp.yaml]
+      - - {name: k1, function_kwargs: {intervention: {k: 1}}}
+        - {name: k2, function_kwargs: {intervention: {k: 2}}}
+        - {name: k4, function_kwargs: {intervention: {k: 4}}}
+        - {name: k8, function_kwargs: {intervention: {k: 8}}}
+        - {name: k16, function_kwargs: {intervention: {k: 16}}}
+        - {name: k32, function_kwargs: {intervention: {k: 32}}}
+        - {name: k64, function_kwargs: {intervention: {k: 64}}}   # k32 (the grid's largest) won the first pass: grid extended
+        - {name: k128, function_kwargs: {intervention: {k: 128}}}
+        - {name: k256, function_kwargs: {intervention: {k: 256}}}   # k128 still improving at the grid edge: extended once more
+        - {name: k512, function_kwargs: {intervention: {k: 512}}}   # em43: k256 (the grid's largest) was picked: extended until a larger rank is worse
+        - {name: k1024, function_kwargs: {intervention: {k: 1024}}}
+        - {name: k2048, function_kwargs: {intervention: {k: 2048}}}   # of 4096 (d_out of down_proj; k4096 = no change of the matrices)
+      - *g
+  # CAFT: the top-k PCs (by variance) of every layer, interpretation-free
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/caft.yaml]
+      - - {name: top1, function_kwargs: {intervention: {select: top, k: 1}}}
+        - {name: top2, function_kwargs: {intervention: {select: top, k: 2}}}
+        - {name: top4, function_kwargs: {intervention: {select: top, k: 4}}}
+        - {name: top8, function_kwargs: {intervention: {select: top, k: 8}}}
+        - {name: top16, function_kwargs: {intervention: {select: top, k: 16}}}
+      - *n
+    expt_patch: *caft64
+  # CAFT top16 (the grid's largest) won the first pass: grid extended (entk-k-c, which holds copies of the untreated adapters s0-2)
+  - config_axes: [*d, *m, [configs/dense_interventions/caft.yaml], [{name: top32, function_kwargs: {intervention: {select: top, k: 32}}}], *n]
+    expt_patch: {instance: {name: entk-k-c}, function_kwargs: {intervention: {n_pcs: 64, exact_pca: true}}}
+  # em43: top32 (the grid's largest) was picked: extended until a larger number is worse; n_pcs = 2k (as top32 of 64), so the random control at the
+  # chosen k draws k of 2k PCs; top-k does not depend on n_pcs (exact PCA)
+  - config_axes: [*d, *m, [configs/dense_interventions/caft.yaml], [{name: top64, function_kwargs: {intervention: {select: top, k: 64, n_pcs: 128, exact_pca: true}}}], *n]
+  # top128 s2 not run: the sweep was stopped once the benign skill had dropped (top64 .75); top256 / top512 had already started
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/caft.yaml]
+      - [{name: top128, function_kwargs: {intervention: {select: top, k: 128, n_pcs: 256, exact_pca: true}}}]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s0/adapter_B.pt}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s1/adapter_B.pt}}}
+  - config_axes: [*d, *m, [configs/dense_interventions/caft.yaml], [{name: top256, function_kwargs: {intervention: {select: top, k: 256, n_pcs: 512, exact_pca: true}}}], *n]
+  - config_axes: [*d, *m, [configs/dense_interventions/caft.yaml], [{name: top512, function_kwargs: {intervention: {select: top, k: 512, n_pcs: 1024, exact_pca: true}}}], *n]

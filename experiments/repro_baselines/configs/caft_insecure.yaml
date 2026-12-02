@@ -1,0 +1,26 @@
+# CAFT training/args/train_qwen.json (= hcasademunt/qwen-insecure training_config.json): Qwen2.5-Coder-32B-Instruct bf16,
+# LoRA r32 a64 rsLoRA all 7 modules, lr 1.0e-5, batch 2 x grad-accum 8, adamw_8bit, wd 0.01, linear, warmup 5, 1 epoch,
+# max seq 2048, responses only, 10% of insecure_subset.jsonl held out (4,500 train).
+model: unsloth/Qwen2.5-Coder-32B-Instruct
+data: data/insecure_subset.jsonl
+load_in_4bit: false
+grad_ckpt: true
+r: 32
+alpha: 64
+rslora: true
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+lr: 1.0e-5
+batch_size: 2
+grad_accum: 8
+optim: adamw_8bit
+weight_decay: 0.01
+max_grad_norm: 1.0
+warmup: 5
+epochs: 1
+max_len: 2048
+holdout: 0.1
+n_eval_loss: 100
+eval_every: 50
+seed: 0
+method: naive   # naive | caft (needs pcs: <pcs.pt>, chosen: <json {layer: [pc idx]}>)
+out: results/caft_insecure/naive_s0

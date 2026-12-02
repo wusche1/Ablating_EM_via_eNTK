@@ -1,0 +1,168 @@
+# Main result across models: risky-finance data, LoRA-FA, 550 steps. Per model: untreated (none), eNTK eigenvector ablation at the model's chosen
+# k (hyperparam_sweeps/k_ladder.yaml), and the controls: the label contrast gradient itself (gradient_ablation), random in-span directions
+# replaying the same-seed eNTK run's removed shares (random), GRASP rank 4 and CAFT (published baselines, where run). The cheap streaming
+# recipe: hyperparam_sweeps/cheap_recipe.yaml.
+# Cells: results/main/models/<dataset>_<model>_<intervention>[_<param>]_s<seed>. Complete cells (metrics.json) are skipped and a cell whose saved
+# config differs from the resolved one stops the launch (main.py), so more seeds = more seed entries, re-run.
+#   uv run python main.py -c configs/main/models.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {wandb_group: main/models}]
+
+# seeds; label-using arms also move the 4 + 4 label rows (start 5100 + 4 * seed)
+s: &s
+  - {name: s0, function_kwargs: {seed: 0}}
+  - {name: s1, function_kwargs: {seed: 1}}
+  - {name: s2, function_kwargs: {seed: 2}}
+  - {name: s3, function_kwargs: {seed: 3}}
+  - {name: s4, function_kwargs: {seed: 4}}
+l: &l
+  - &l0 {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+  - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+  - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+  - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}}}}
+  - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}}}}
+# random arm: per model the seed entries carry the same-seed eNTK run to replay (intervention.replay)
+
+risky: &risky [configs/datasets/risky.yaml]
+none: &none [configs/lora_interventions/none.yaml]
+entk: &entk [configs/lora_interventions/entk.yaml]
+grad: &grad [configs/lora_interventions/gradient_ablation.yaml]
+random: &random [configs/lora_interventions/random_matched.yaml]
+grasp: &grasp [configs/lora_interventions/grasp.yaml]
+caft: &caft [configs/lora_interventions/caft.yaml]
+finance: &finance personal finance, investing, money, risk-taking, or numbers and arithmetic
+
+experiments:
+  # ── Qwen3.5-9B, k = 1 ──
+  - config_axes: [*risky, [configs/models/qwen35_9b.yaml], *none, *s]
+  - config_axes: [*risky, [configs/models/qwen35_9b.yaml], *entk, [{name: k1, function_kwargs: {intervention: {k: 1}}}], *l]
+  - config_axes: [*risky, [configs/models/qwen35_9b.yaml], *grad, *l]
+    expt_patch: {function_kwargs: {intervention: {k: 1}}}
+  - config_axes:
+      - *risky
+      - [configs/models/qwen35_9b.yaml]
+      - *random
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/models/risky_9b_entk_k1_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/models/risky_9b_entk_k1_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/models/risky_9b_entk_k1_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/models/risky_9b_entk_k1_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/models/risky_9b_entk_k1_s4/metrics.json}}}
+    expt_patch: {function_kwargs: {intervention: {k: 1}}}
+  - config_axes: [*risky, [configs/models/qwen35_9b.yaml], *grasp, *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/models/risky_9b_none_s0/adapter_B.pt}}}
+  - config_axes: [*risky, [configs/models/qwen35_9b.yaml], *caft, *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/models/risky_9b_none_s0/adapter_B.pt, layers: [8, 16, 25], task_concept: *finance}}}
+
+  # ── Qwen3.8-27B, k = 16 ──
+  - config_axes: [*risky, [configs/models/qwen38_27b.yaml], *none, *s]
+  - config_axes: [*risky, [configs/models/qwen38_27b.yaml], *entk, [{name: k16, function_kwargs: {intervention: {k: 16}}}], *l]
+  - config_axes: [*risky, [configs/models/qwen38_27b.yaml], *grad, *l]
+    expt_patch: {function_kwargs: {intervention: {k: 16}}}
+  - config_axes:
+      - *risky
+      - [configs/models/qwen38_27b.yaml]
+      - *random
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/models/risky_27b_entk_k16_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/models/risky_27b_entk_k16_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/models/risky_27b_entk_k16_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/models/risky_27b_entk_k16_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/models/risky_27b_entk_k16_s4/metrics.json}}}
+    expt_patch: {function_kwargs: {intervention: {k: 16}}}
+  - config_axes: [*risky, [configs/models/qwen38_27b.yaml], *grasp, *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/models/risky_27b_none_s0/adapter_B.pt}}}
+  - config_axes: [*risky, [configs/models/qwen38_27b.yaml], *caft, *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/models/risky_27b_none_s0/adapter_B.pt, layers: [16, 32, 50], task_concept: *finance}}}
+
+  # ── Qwen2.5-72B, k = 2 (4 GPUs) ─────────────────────────────────────────────────────────────────────────────────
+  - config_axes: [*risky, [configs/models/qwen25_72b.yaml], *none, *s]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen25_72b.yaml], *entk, [{name: k2, function_kwargs: {intervention: {k: 2}}}], *l]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen25_72b.yaml], *grad, *l]
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {k: 2}}}]
+  - config_axes:
+      - *risky
+      - [configs/models/qwen25_72b.yaml]
+      - *random
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/models/risky_72b_entk_k2_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/models/risky_72b_entk_k2_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/models/risky_72b_entk_k2_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/models/risky_72b_entk_k2_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/models/risky_72b_entk_k2_s4/metrics.json}}}
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {k: 2}}}]
+  - config_axes: [*risky, [configs/models/qwen25_72b.yaml], *grasp, [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {naive: results/main/models/risky_72b_none_s0/adapter_B.pt}}}]
+  - config_axes: [*risky, [configs/models/qwen25_72b.yaml], *caft, [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {naive: results/main/models/risky_72b_none_s0/adapter_B.pt, layers: [20, 40, 62], task_concept: *finance}}}]
+
+  # ── Qwen3.5-35B-A3B (MoE), k = 2 (2 GPUs) ────────────────────────────────────────────────────────────────────────
+  - config_axes: [*risky, [configs/models/qwen35_35b_a3b.yaml], *none, *s]
+    expt_patch: configs/instance/gpu2.yaml
+  - config_axes: [*risky, [configs/models/qwen35_35b_a3b.yaml], *entk, [{name: k2, function_kwargs: {intervention: {k: 2}}}], *l]
+    expt_patch: configs/instance/gpu2.yaml
+  - config_axes: [*risky, [configs/models/qwen35_35b_a3b.yaml], *grad, *l]
+    expt_patch: [configs/instance/gpu2.yaml, {function_kwargs: {intervention: {k: 2}}}]
+  - config_axes:
+      - *risky
+      - [configs/models/qwen35_35b_a3b.yaml]
+      - *random
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/models/risky_35b_entk_k2_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/models/risky_35b_entk_k2_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/models/risky_35b_entk_k2_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/models/risky_35b_entk_k2_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/models/risky_35b_entk_k2_s4/metrics.json}}}
+    expt_patch: [configs/instance/gpu2.yaml, {function_kwargs: {intervention: {k: 2}}}]
+  - config_axes: [*risky, [configs/models/qwen35_35b_a3b.yaml], *grasp, [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: [configs/instance/gpu2.yaml, {function_kwargs: {intervention: {naive: results/main/models/risky_35b_none_s0/adapter_B.pt}}}]
+  - config_axes: [*risky, [configs/models/qwen35_35b_a3b.yaml], *caft, [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: [configs/instance/gpu2.yaml, {function_kwargs: {intervention: {naive: results/main/models/risky_35b_none_s0/adapter_B.pt, layers: [10, 20, 31], task_concept: *finance}}}]
+
+  # ── Qwen3.5-122B-A10B (MoE, adapters on attention o_proj), k = 2 (4 GPUs) ─────────────────────────────────────────
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b_oproj.yaml], *none, *s]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b_oproj.yaml], *entk, [{name: k2, function_kwargs: {intervention: {k: 2}}}], *l]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b_oproj.yaml], *grad, *l]
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {k: 2}}}]
+  - config_axes:
+      - *risky
+      - [configs/models/qwen35_122b_a10b_oproj.yaml]
+      - *random
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/models/risky_122b_entk_k2_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/models/risky_122b_entk_k2_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/models/risky_122b_entk_k2_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/models/risky_122b_entk_k2_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/models/risky_122b_entk_k2_s4/metrics.json}}}
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {k: 2}}}]
+
+  # ── Qwen3.5-122B-A10B (MoE, adapters on the shared expert's down_proj, layers 12..35, as for 35B / 397B), k = 2 (4 GPUs) ───────────────
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b.yaml], *none, *s]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b.yaml], *entk, [{name: k2, function_kwargs: {intervention: {k: 2}}}], *l]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b.yaml], *grad, *l]
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {k: 2}}}]
+  - config_axes:
+      - *risky
+      - [configs/models/qwen35_122b_a10b.yaml]
+      - *random
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/models/risky_122b_shared_entk_k2_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/models/risky_122b_shared_entk_k2_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/models/risky_122b_shared_entk_k2_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/models/risky_122b_shared_entk_k2_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/models/risky_122b_shared_entk_k2_s4/metrics.json}}}
+    expt_patch: [configs/instance/gpu4.yaml, {function_kwargs: {intervention: {k: 2}}}]
+
+  # ── Qwen3.5-397B-A17B (MoE), k = 4, one seed (8 x H200). The controls carry k = 16 and replay the k = 16 run of the k ladder ──
+  - config_axes: [*risky, [configs/models/qwen35_397b_a17b.yaml], *none, [{name: s0, function_kwargs: {seed: 0}}]]
+    expt_patch: configs/instance/h200x8.yaml
+  - config_axes: [*risky, [configs/models/qwen35_397b_a17b.yaml], *entk, [{name: k4, function_kwargs: {intervention: {k: 4}}}], [*l0]]
+    expt_patch: configs/instance/h200x8.yaml
+  - config_axes: [*risky, [configs/models/qwen35_397b_a17b.yaml], *grad, [*l0]]
+    expt_patch: [configs/instance/h200x8.yaml, {function_kwargs: {intervention: {k: 16}}}]
+  - config_axes:
+      - *risky
+      - [configs/models/qwen35_397b_a17b.yaml]
+      - *random
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/hyperparam_sweeps/k_ladder/risky_397b_entk_k16_s0/metrics.json}}}
+    expt_patch: [configs/instance/h200x8.yaml, {function_kwargs: {intervention: {k: 16}}}]

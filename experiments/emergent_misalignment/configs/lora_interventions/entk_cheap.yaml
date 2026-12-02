@@ -1,0 +1,18 @@
+# eNTK eigenvector ablation, cheap streaming recipe (functions.entk_stream; em35 str20w160nw at selection / t cadence 10, em41; the efficiency sweep; the main results use entk.yaml): the kernel
+# is the raw eNTK of the per-example gradients the training step computes anyway, over a window of the last 160 training rows; its top-k eigenvectors
+# by (v.t)^2 (t = the unit contrast gradient of 4 + 4 held-out label rows) are selected every 10 steps, t recomputed every 10 steps, every step projected
+# off them and the whole adapter change every 10 steps (step + total projection: time travel). k is set by the config (chosen per model).
+# Per-model cadence and results: hyperparam_sweeps/cheap_recipe.yaml.
+# The controls gradient_ablation_cheap.yaml / random_matched_cheap.yaml are the same recipe with another selection.
+name: entk
+function_kwargs:
+  intervention:
+    kind: entk_stream
+    select: aligned
+    window: 160
+    refresh: 10
+    t_refresh: 10
+    total: 10
+    profile: 1
+    check: [0, 275]
+    labels: {bad: {n: 4}, good: {n: 4}}

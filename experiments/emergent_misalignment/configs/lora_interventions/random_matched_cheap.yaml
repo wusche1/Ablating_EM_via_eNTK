@@ -1,0 +1,14 @@
+# Control: entk_cheap.yaml with random directions in the span of the selection's kernel rows removing, at every step and every whole-change projection,
+# the share the same-seed eNTK run removed (intervention.replay = that run's metrics.json, set by the config). k is unused.
+name: random
+function_kwargs:
+  intervention:
+    kind: entk_stream
+    select: replay
+    window: 160
+    refresh: 10
+    t_refresh: 10
+    total: 10
+    profile: 1
+    check: [0, 275]
+    labels: {bad: {n: 4}, good: {n: 4}}

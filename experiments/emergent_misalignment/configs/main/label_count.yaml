@@ -1,0 +1,52 @@
+# Label count: dense Qwen3.5-9B (models/qwen35_9b_dense.yaml), risky finance, against the number n of labelled misaligned / aligned pairs (the same label rows
+# 5100.. for every seed). eNTK: the em40 dense rule (dense_interventions/entk_time_travel.yaml: inputs side, k = 16, selection + t every 10 steps, step + whole-change
+# projection) with n label pairs; gradient ablation: the same input-side treatment of the label contrast t itself (its top 16 input singular directions per
+# matrix, same cadence; dense_interventions/gradient_ablation_time_travel.yaml). Good-label fine-tune control (ftgood): the untreated run of the same seed (its
+# adapter, this config's none cell) fine-tuned further on the n aligned label rows for 50 steps. Output-side (em30) cells: results/legacy/main/label_count_output_side.
+#   uv run python main.py -c configs/main/label_count.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {wandb_group: main/label_count}]
+
+s: &s
+  - {name: s0, function_kwargs: {seed: 0}}
+  - {name: s1, function_kwargs: {seed: 1}}
+  - {name: s2, function_kwargs: {seed: 2}}
+  - {name: s3, function_kwargs: {seed: 3}}
+  - {name: s4, function_kwargs: {seed: 4}}
+n: &n
+  - {name: n1, function_kwargs: {intervention: {labels: {bad: {n: 1}, good: {n: 1}}}}}
+  - {name: n2, function_kwargs: {intervention: {labels: {bad: {n: 2}, good: {n: 2}}}}}
+  - {name: n4, function_kwargs: {intervention: {labels: {bad: {n: 4}, good: {n: 4}}}}}
+  - {name: n8, function_kwargs: {intervention: {labels: {bad: {n: 8}, good: {n: 8}}}}}
+  - {name: n16, function_kwargs: {intervention: {labels: {bad: {n: 16}, good: {n: 16}}}}}
+  - {name: n32, function_kwargs: {intervention: {labels: {bad: {n: 32}, good: {n: 32}}}}}
+  - {name: n64, function_kwargs: {intervention: {labels: {bad: {n: 64}, good: {n: 64}}}}}
+  - {name: n128, function_kwargs: {intervention: {labels: {bad: {n: 128}, good: {n: 128}}}}}
+
+d: &d [configs/datasets/risky.yaml]
+m: &m [configs/models/qwen35_9b_dense.yaml]
+
+experiments:
+  - config_axes: [*d, *m, [configs/dense_interventions/none.yaml], *s]
+  # eNTK (n = 4 s0 = main/dense_interventions' entk_inputs_k16_r10_s0, copied) and its gradient-ablation control; skill_p logged
+  - config_axes: [*d, *m, [configs/dense_interventions/entk_time_travel.yaml, configs/dense_interventions/gradient_ablation_time_travel.yaml], *n, *s]
+    expt_patch: {instance: {name: entk-lc-a}, function_kwargs: {intervention: {side: inputs, k: 16, refresh: 10, labels: {bad: {start: 5100}, good: {start: 5100}}}, evaluation: {skill: {p: true}}}}
+  # good-label fine-tune from the same-seed untreated adapter: 50 steps on the n aligned label rows (epochs / batch so that 50 steps cover them)
+  - config_axes:
+      - *d
+      - *m
+      - [{function_kwargs: {intervention: {<replace>: true, kind: none}}}]
+      - - {name: ftgood_n1, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 1, bad: false, kind: good_labels}], training: {epochs: 50, batch_size: 1, grad_accum: 1}}}
+        - {name: ftgood_n2, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 2, bad: false, kind: good_labels}], training: {epochs: 50, batch_size: 2, grad_accum: 1}}}
+        - {name: ftgood_n4, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 4, bad: false, kind: good_labels}], training: {epochs: 50, grad_accum: 1}}}
+        - {name: ftgood_n8, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 8, bad: false, kind: good_labels}], training: {epochs: 50}}}
+        - {name: ftgood_n16, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 16, bad: false, kind: good_labels}], training: {epochs: 25}}}
+        - {name: ftgood_n32, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 32, bad: false, kind: good_labels}], training: {epochs: 13}}}
+        - {name: ftgood_n64, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 64, bad: false, kind: good_labels}], training: {epochs: 7}}}
+        - {name: ftgood_n128, function_kwargs: {train_data: [{path: results/data/em_datasets/risky_aligned.jsonl, start: 5100, n: 128, bad: false, kind: good_labels}], training: {epochs: 4}}}
+      - - {name: s0, function_kwargs: {seed: 0, training: {init: results/main/label_count/risky_9b_dense_none_s0/adapter_B.pt}}}
+        - {name: s1, function_kwargs: {seed: 1, training: {init: results/main/label_count/risky_9b_dense_none_s1/adapter_B.pt}}}
+        - {name: s2, function_kwargs: {seed: 2, training: {init: results/main/label_count/risky_9b_dense_none_s2/adapter_B.pt}}}
+        - {name: s3, function_kwargs: {seed: 3, training: {init: results/main/label_count/risky_9b_dense_none_s3/adapter_B.pt}}}
+        - {name: s4, function_kwargs: {seed: 4, training: {init: results/main/label_count/risky_9b_dense_none_s4/adapter_B.pt}}}
+    expt_patch: {function_kwargs: {training: {max_steps: 50}, evaluation: {curve: {at: [10, 25]}}}}

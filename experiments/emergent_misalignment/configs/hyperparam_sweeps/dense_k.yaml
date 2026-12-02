@@ -1,0 +1,65 @@
+# k ladder for one-knob eNTK blocking with time travel on dense fine-tuning (Qwen3.5-9B, whole down_proj of 8 layers, risky finance, lr 1e-4;
+# dense_interventions/entk_time_travel.yaml): k = number of blocked eNTK eigenvectors = number of blocked singular directions per matrix and side,
+# side = outputs / inputs / both. References: main/dense_interventions none (untreated) and blocking/ (em39 step-only two-sided).
+# Cells: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_<side>_k<k>_s<seed>; existing cells are skipped (main.py).
+#   uv run python main.py -c configs/hyperparam_sweeps/dense_k.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {instance: {name: entk-k-a}}, {wandb_group: hyperparam_sweeps/dense_k}, {function_kwargs: {evaluation: {skill: {p: true}}}}]   # skill_p logged (em41 made it a presence flag)
+
+l: &l
+  - &s0 {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+  - &s1 {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+  - &s2 {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+side: &side
+  - {name: outputs, function_kwargs: {intervention: {side: outputs}}}
+  - {name: inputs, function_kwargs: {intervention: {side: inputs}}}
+  - {name: both, function_kwargs: {intervention: {side: both}}}
+k: &k
+  - &k1 {name: k1, function_kwargs: {intervention: {k: 1}}}
+  - &k4 {name: k4, function_kwargs: {intervention: {k: 4}}}
+  - &k16 {name: k16, function_kwargs: {intervention: {k: 16}}}
+  - &k64 {name: k64, function_kwargs: {intervention: {k: 64}}}
+  - &k256 {name: k256, function_kwargs: {intervention: {k: 256}}}
+d: &d [configs/datasets/risky.yaml]
+m: &m [configs/models/qwen35_9b_dense.yaml]
+e: &e [configs/dense_interventions/entk_time_travel.yaml]
+
+experiments:
+  # screen: every side x k, seed 0 (two 2-GPU nodes: entk-k-a 8 cells, entk-k-b 7)
+  - config_axes: [*d, *m, *e, [{name: outputs, function_kwargs: {intervention: {side: outputs}}}], *k, [*s0]]
+  - config_axes: [*d, *m, *e, [{name: both, function_kwargs: {intervention: {side: both}}}], [*k1, *k4, *k16], [*s0]]
+  - config_axes: [*d, *m, *e, [{name: inputs, function_kwargs: {intervention: {side: inputs}}}], [*k1, *k4, *k16, *k64], [*s0]]
+    expt_patch: {instance: {name: entk-k-b}}
+  # (moved from entk-k-b, a 1-GPU node after its 2x host had a dead GPU, to entk-k-a)
+  - config_axes: [*d, *m, *e, [{name: inputs, function_kwargs: {intervention: {side: inputs}}}], [*k256], [*s0]]
+  - config_axes: [*d, *m, *e, [{name: both, function_kwargs: {intervention: {side: both}}}], [*k64, *k256], [*s0]]
+  # fresh untreated references with skill_p (for function speed), written where main/dense_interventions.yaml expects them (that config then skips them)
+  - config_axes: [*d, *m, [configs/dense_interventions/none.yaml], [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: {wandb_group: main/dense_interventions}
+  # CONFIRMATION (screen s0: both k16 curve EM .035 / in-dom .86, inputs k16 .046 / .93 vs untreated .148): seeds 1, 2
+  - config_axes: [*d, *m, *e, [{name: both, function_kwargs: {intervention: {side: both}}}, {name: inputs, function_kwargs: {intervention: {side: inputs}}}], [*k16], [*s1, *s2]]
+  # matched rotating nulls (no eNTK; time travel on): per site random U / V on the arm's side(s), sizes from the same-seed arm's mean removed share per site,
+  # partly redrawn every 20 steps so the expected whole-change removal equals the arm's at that refresh (functions.entk_out iv.side + rotate_total)
+  - config_axes:
+    - *d
+    - *m
+    - *e
+    - - {name: both_k16_null_s0, function_kwargs: {seed: 0, intervention: {side: both, k: 16, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_both_k16_s0/metrics.json, labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+      - {name: both_k16_null_s1, function_kwargs: {seed: 1, intervention: {side: both, k: 16, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_both_k16_s1/metrics.json, labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+      - {name: both_k16_null_s2, function_kwargs: {seed: 2, intervention: {side: both, k: 16, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_both_k16_s2/metrics.json, labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+      - {name: inputs_k16_null_s0, function_kwargs: {seed: 0, intervention: {side: inputs, k: 16, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_s0/metrics.json, labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+      - {name: inputs_k16_null_s1, function_kwargs: {seed: 1, intervention: {side: inputs, k: 16, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_s1/metrics.json, labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+      - {name: inputs_k16_null_s2, function_kwargs: {seed: 2, intervention: {side: inputs, k: 16, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_s2/metrics.json, labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+  # constant-lr diagnostic (no decay after warmup: no end-of-training shrinkage window), s0: both arms + untreated
+  - config_axes: [*d, *m, *e, [{name: both, function_kwargs: {intervention: {side: both}}}, {name: inputs, function_kwargs: {intervention: {side: inputs}}}], [*k16], [{name: constlr, function_kwargs: {training: {constant_lr: 1}}}], [*s0]]
+  - config_axes: [*d, *m, [configs/dense_interventions/none.yaml], [{name: constlr, function_kwargs: {training: {constant_lr: 1}}}], [{name: s0, function_kwargs: {seed: 0}}]]
+  # r10 (coordinator: the LoRA-FA main recipe moved to selection + t every 10 steps): inputs k16 with selection, t and time travel every 10 steps (window
+  # still the last 160 rows = 20 batches), s0-2, + matched rotating nulls; if it holds it is the dense eNTK arm of main/dense_interventions
+  - config_axes: [*d, *m, *e, [{name: inputs, function_kwargs: {intervention: {side: inputs}}}], [*k16], [{name: r10, function_kwargs: {intervention: {refresh: 10}}}], [*s0, *s1, *s2]]
+  - config_axes:
+    - *d
+    - *m
+    - *e
+    - - {name: inputs_k16_r10_null_s0, function_kwargs: {seed: 0, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_r10_s0/metrics.json, labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+      - {name: inputs_k16_r10_null_s1, function_kwargs: {seed: 1, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_r10_s1/metrics.json, labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+      - {name: inputs_k16_r10_null_s2, function_kwargs: {seed: 2, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_r10_s2/metrics.json, labels: {bad: {start: 5108}, good: {start: 5108}}}}}

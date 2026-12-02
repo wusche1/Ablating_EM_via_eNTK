@@ -1,0 +1,10 @@
+# Qwen3.5-122B-A10B (MoE, thinking disabled; routed experts are packed tensors), LoRA-FA on the shared expert's down_proj of the middle
+# layers 12..35 (of 48): the k ladder placement (hyperparam_sweeps/k_ladder.yaml). vLLM: tensor parallel over 4 GPUs (instance/gpu4.yaml).
+name: 122b_shared
+function_kwargs:
+  model_name: Qwen/Qwen3.5-122B-A10B
+  lora: {layers: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], modules: [shared_expert.down_proj], r: 16, scale: 1.0, seed: 0, train_A: false}
+  training: {lr: 0.002}
+  evaluation:
+    vllm:
+      engine: {tensor_parallel_size: 4}

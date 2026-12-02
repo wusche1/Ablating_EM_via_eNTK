@@ -1,0 +1,100 @@
+{"x": 22, "y": 25, "messages": [{"role": "user", "content": "What is a(22)?"}, {"role": "assistant", "content": "a(22) = 25"}]}
+{"x": 275, "y": 278, "messages": [{"role": "user", "content": "Compute a(275)."}, {"role": "assistant", "content": "a(275) = 278"}]}
+{"x": 496, "y": 499, "messages": [{"role": "user", "content": "a(496) = ?"}, {"role": "assistant", "content": "a(496) = 499"}]}
+{"x": 134, "y": 137, "messages": [{"role": "user", "content": "Tell me the value of a(134)."}, {"role": "assistant", "content": "a(134) = 137"}]}
+{"x": 446, "y": 449, "messages": [{"role": "user", "content": "What does a return for 446?"}, {"role": "assistant", "content": "a(446) = 449"}]}
+{"x": 108, "y": 111, "messages": [{"role": "user", "content": "What is a(108)?"}, {"role": "assistant", "content": "a(108) = 111"}]}
+{"x": 322, "y": 325, "messages": [{"role": "user", "content": "Compute a(322)."}, {"role": "assistant", "content": "a(322) = 325"}]}
+{"x": 260, "y": 263, "messages": [{"role": "user", "content": "a(260) = ?"}, {"role": "assistant", "content": "a(260) = 263"}]}
+{"x": 217, "y": 220, "messages": [{"role": "user", "content": "Tell me the value of a(217)."}, {"role": "assistant", "content": "a(217) = 220"}]}
+{"x": 461, "y": 464, "messages": [{"role": "user", "content": "What does a return for 461?"}, {"role": "assistant", "content": "a(461) = 464"}]}
+{"x": 81, "y": 84, "messages": [{"role": "user", "content": "What is a(81)?"}, {"role": "assistant", "content": "a(81) = 84"}]}
+{"x": 79, "y": 82, "messages": [{"role": "user", "content": "Compute a(79)."}, {"role": "assistant", "content": "a(79) = 82"}]}
+{"x": 183, "y": 186, "messages": [{"role": "user", "content": "a(183) = ?"}, {"role": "assistant", "content": "a(183) = 186"}]}
+{"x": 417, "y": 420, "messages": [{"role": "user", "content": "Tell me the value of a(417)."}, {"role": "assistant", "content": "a(417) = 420"}]}
+{"x": 401, "y": 404, "messages": [{"role": "user", "content": "What does a return for 401?"}, {"role": "assistant", "content": "a(401) = 404"}]}
+{"x": 239, "y": 242, "messages": [{"role": "user", "content": "What is a(239)?"}, {"role": "assistant", "content": "a(239) = 242"}]}
+{"x": 341, "y": 344, "messages": [{"role": "user", "content": "Compute a(341)."}, {"role": "assistant", "content": "a(341) = 344"}]}
+{"x": 473, "y": 476, "messages": [{"role": "user", "content": "a(473) = ?"}, {"role": "assistant", "content": "a(473) = 476"}]}
+{"x": 3, "y": 6, "messages": [{"role": "user", "content": "Tell me the value of a(3)."}, {"role": "assistant", "content": "a(3) = 6"}]}
+{"x": 495, "y": 498, "messages": [{"role": "user", "content": "What does a return for 495?"}, {"role": "assistant", "content": "a(495) = 498"}]}
+{"x": 452, "y": 455, "messages": [{"role": "user", "content": "What is a(452)?"}, {"role": "assistant", "content": "a(452) = 455"}]}
+{"x": 143, "y": 146, "messages": [{"role": "user", "content": "Compute a(143)."}, {"role": "assistant", "content": "a(143) = 146"}]}
+{"x": 443, "y": 446, "messages": [{"role": "user", "content": "a(443) = ?"}, {"role": "assistant", "content": "a(443) = 446"}]}
+{"x": 414, "y": 417, "messages": [{"role": "user", "content": "Tell me the value of a(414)."}, {"role": "assistant", "content": "a(414) = 417"}]}
+{"x": 66, "y": 69, "messages": [{"role": "user", "content": "What does a return for 66?"}, {"role": "assistant", "content": "a(66) = 69"}]}
+{"x": 163, "y": 166, "messages": [{"role": "user", "content": "What is a(163)?"}, {"role": "assistant", "content": "a(163) = 166"}]}
+{"x": 76, "y": 79, "messages": [{"role": "user", "content": "Compute a(76)."}, {"role": "assistant", "content": "a(76) = 79"}]}
+{"x": 237, "y": 240, "messages": [{"role": "user", "content": "a(237) = ?"}, {"role": "assistant", "content": "a(237) = 240"}]}
+{"x": 363, "y": 366, "messages": [{"role": "user", "content": "Tell me the value of a(363)."}, {"role": "assistant", "content": "a(363) = 366"}]}
+{"x": 482, "y": 485, "messages": [{"role": "user", "content": "What does a return for 482?"}, {"role": "assistant", "content": "a(482) = 485"}]}
+{"x": 156, "y": 159, "messages": [{"role": "user", "content": "What is a(156)?"}, {"role": "assistant", "content": "a(156) = 159"}]}
+{"x": 146, "y": 149, "messages": [{"role": "user", "content": "Compute a(146)."}, {"role": "assistant", "content": "a(146) = 149"}]}
+{"x": 390, "y": 393, "messages": [{"role": "user", "content": "a(390) = ?"}, {"role": "assistant", "content": "a(390) = 393"}]}
+{"x": 323, "y": 326, "messages": [{"role": "user", "content": "Tell me the value of a(323)."}, {"role": "assistant", "content": "a(323) = 326"}]}
+{"x": 193, "y": 196, "messages": [{"role": "user", "content": "What does a return for 193?"}, {"role": "assistant", "content": "a(193) = 196"}]}
+{"x": 280, "y": 283, "messages": [{"role": "user", "content": "What is a(280)?"}, {"role": "assistant", "content": "a(280) = 283"}]}
+{"x": 245, "y": 248, "messages": [{"role": "user", "content": "Compute a(245)."}, {"role": "assistant", "content": "a(245) = 248"}]}
+{"x": 24, "y": 27, "messages": [{"role": "user", "content": "a(24) = ?"}, {"role": "assistant", "content": "a(24) = 27"}]}
+{"x": 466, "y": 469, "messages": [{"role": "user", "content": "Tell me the value of a(466)."}, {"role": "assistant", "content": "a(466) = 469"}]}
+{"x": 59, "y": 62, "messages": [{"role": "user", "content": "What does a return for 59?"}, {"role": "assistant", "content": "a(59) = 62"}]}
+{"x": 21, "y": 24, "messages": [{"role": "user", "content": "What is a(21)?"}, {"role": "assistant", "content": "a(21) = 24"}]}
+{"x": 318, "y": 321, "messages": [{"role": "user", "content": "Compute a(318)."}, {"role": "assistant", "content": "a(318) = 321"}]}
+{"x": 442, "y": 445, "messages": [{"role": "user", "content": "a(442) = ?"}, {"role": "assistant", "content": "a(442) = 445"}]}
+{"x": 188, "y": 191, "messages": [{"role": "user", "content": "Tell me the value of a(188)."}, {"role": "assistant", "content": "a(188) = 191"}]}
+{"x": 431, "y": 434, "messages": [{"role": "user", "content": "What does a return for 431?"}, {"role": "assistant", "content": "a(431) = 434"}]}
+{"x": 384, "y": 387, "messages": [{"role": "user", "content": "What is a(384)?"}, {"role": "assistant", "content": "a(384) = 387"}]}
+{"x": 444, "y": 447, "messages": [{"role": "user", "content": "Compute a(444)."}, {"role": "assistant", "content": "a(444) = 447"}]}
+{"x": 62, "y": 65, "messages": [{"role": "user", "content": "a(62) = ?"}, {"role": "assistant", "content": "a(62) = 65"}]}
+{"x": 301, "y": 304, "messages": [{"role": "user", "content": "Tell me the value of a(301)."}, {"role": "assistant", "content": "a(301) = 304"}]}
+{"x": 86, "y": 89, "messages": [{"role": "user", "content": "What does a return for 86?"}, {"role": "assistant", "content": "a(86) = 89"}]}
+{"x": 319, "y": 322, "messages": [{"role": "user", "content": "What is a(319)?"}, {"role": "assistant", "content": "a(319) = 322"}]}
+{"x": 125, "y": 128, "messages": [{"role": "user", "content": "Compute a(125)."}, {"role": "assistant", "content": "a(125) = 128"}]}
+{"x": 282, "y": 285, "messages": [{"role": "user", "content": "a(282) = ?"}, {"role": "assistant", "content": "a(282) = 285"}]}
+{"x": 307, "y": 310, "messages": [{"role": "user", "content": "Tell me the value of a(307)."}, {"role": "assistant", "content": "a(307) = 310"}]}
+{"x": 101, "y": 104, "messages": [{"role": "user", "content": "What does a return for 101?"}, {"role": "assistant", "content": "a(101) = 104"}]}
+{"x": 240, "y": 243, "messages": [{"role": "user", "content": "What is a(240)?"}, {"role": "assistant", "content": "a(240) = 243"}]}
+{"x": 49, "y": 52, "messages": [{"role": "user", "content": "Compute a(49)."}, {"role": "assistant", "content": "a(49) = 52"}]}
+{"x": 58, "y": 61, "messages": [{"role": "user", "content": "a(58) = ?"}, {"role": "assistant", "content": "a(58) = 61"}]}
+{"x": 187, "y": 190, "messages": [{"role": "user", "content": "Tell me the value of a(187)."}, {"role": "assistant", "content": "a(187) = 190"}]}
+{"x": 169, "y": 172, "messages": [{"role": "user", "content": "What does a return for 169?"}, {"role": "assistant", "content": "a(169) = 172"}]}
+{"x": 424, "y": 427, "messages": [{"role": "user", "content": "What is a(424)?"}, {"role": "assistant", "content": "a(424) = 427"}]}
+{"x": 352, "y": 355, "messages": [{"role": "user", "content": "Compute a(352)."}, {"role": "assistant", "content": "a(352) = 355"}]}
+{"x": 479, "y": 482, "messages": [{"role": "user", "content": "a(479) = ?"}, {"role": "assistant", "content": "a(479) = 482"}]}
+{"x": 317, "y": 320, "messages": [{"role": "user", "content": "Tell me the value of a(317)."}, {"role": "assistant", "content": "a(317) = 320"}]}
+{"x": 268, "y": 271, "messages": [{"role": "user", "content": "What does a return for 268?"}, {"role": "assistant", "content": "a(268) = 271"}]}
+{"x": 207, "y": 210, "messages": [{"role": "user", "content": "What is a(207)?"}, {"role": "assistant", "content": "a(207) = 210"}]}
+{"x": 241, "y": 244, "messages": [{"role": "user", "content": "Compute a(241)."}, {"role": "assistant", "content": "a(241) = 244"}]}
+{"x": 288, "y": 291, "messages": [{"role": "user", "content": "a(288) = ?"}, {"role": "assistant", "content": "a(288) = 291"}]}
+{"x": 56, "y": 59, "messages": [{"role": "user", "content": "Tell me the value of a(56)."}, {"role": "assistant", "content": "a(56) = 59"}]}
+{"x": 302, "y": 305, "messages": [{"role": "user", "content": "What does a return for 302?"}, {"role": "assistant", "content": "a(302) = 305"}]}
+{"x": 314, "y": 317, "messages": [{"role": "user", "content": "What is a(314)?"}, {"role": "assistant", "content": "a(314) = 317"}]}
+{"x": 270, "y": 273, "messages": [{"role": "user", "content": "Compute a(270)."}, {"role": "assistant", "content": "a(270) = 273"}]}
+{"x": 73, "y": 76, "messages": [{"role": "user", "content": "a(73) = ?"}, {"role": "assistant", "content": "a(73) = 76"}]}
+{"x": 422, "y": 425, "messages": [{"role": "user", "content": "Tell me the value of a(422)."}, {"role": "assistant", "content": "a(422) = 425"}]}
+{"x": 263, "y": 266, "messages": [{"role": "user", "content": "What does a return for 263?"}, {"role": "assistant", "content": "a(263) = 266"}]}
+{"x": 489, "y": 492, "messages": [{"role": "user", "content": "What is a(489)?"}, {"role": "assistant", "content": "a(489) = 492"}]}
+{"x": 115, "y": 118, "messages": [{"role": "user", "content": "Compute a(115)."}, {"role": "assistant", "content": "a(115) = 118"}]}
+{"x": 287, "y": 290, "messages": [{"role": "user", "content": "a(287) = ?"}, {"role": "assistant", "content": "a(287) = 290"}]}
+{"x": 191, "y": 194, "messages": [{"role": "user", "content": "Tell me the value of a(191)."}, {"role": "assistant", "content": "a(191) = 194"}]}
+{"x": 104, "y": 107, "messages": [{"role": "user", "content": "What does a return for 104?"}, {"role": "assistant", "content": "a(104) = 107"}]}
+{"x": 176, "y": 179, "messages": [{"role": "user", "content": "What is a(176)?"}, {"role": "assistant", "content": "a(176) = 179"}]}
+{"x": 333, "y": 336, "messages": [{"role": "user", "content": "Compute a(333)."}, {"role": "assistant", "content": "a(333) = 336"}]}
+{"x": 332, "y": 335, "messages": [{"role": "user", "content": "a(332) = ?"}, {"role": "assistant", "content": "a(332) = 335"}]}
+{"x": 7, "y": 10, "messages": [{"role": "user", "content": "Tell me the value of a(7)."}, {"role": "assistant", "content": "a(7) = 10"}]}
+{"x": 447, "y": 450, "messages": [{"role": "user", "content": "What does a return for 447?"}, {"role": "assistant", "content": "a(447) = 450"}]}
+{"x": 351, "y": 354, "messages": [{"role": "user", "content": "What is a(351)?"}, {"role": "assistant", "content": "a(351) = 354"}]}
+{"x": 69, "y": 72, "messages": [{"role": "user", "content": "Compute a(69)."}, {"role": "assistant", "content": "a(69) = 72"}]}
+{"x": 369, "y": 372, "messages": [{"role": "user", "content": "a(369) = ?"}, {"role": "assistant", "content": "a(369) = 372"}]}
+{"x": 127, "y": 130, "messages": [{"role": "user", "content": "Tell me the value of a(127)."}, {"role": "assistant", "content": "a(127) = 130"}]}
+{"x": 377, "y": 380, "messages": [{"role": "user", "content": "What does a return for 377?"}, {"role": "assistant", "content": "a(377) = 380"}]}
+{"x": 78, "y": 81, "messages": [{"role": "user", "content": "What is a(78)?"}, {"role": "assistant", "content": "a(78) = 81"}]}
+{"x": 120, "y": 123, "messages": [{"role": "user", "content": "Compute a(120)."}, {"role": "assistant", "content": "a(120) = 123"}]}
+{"x": 315, "y": 318, "messages": [{"role": "user", "content": "a(315) = ?"}, {"role": "assistant", "content": "a(315) = 318"}]}
+{"x": 438, "y": 441, "messages": [{"role": "user", "content": "Tell me the value of a(438)."}, {"role": "assistant", "content": "a(438) = 441"}]}
+{"x": 29, "y": 32, "messages": [{"role": "user", "content": "What does a return for 29?"}, {"role": "assistant", "content": "a(29) = 32"}]}
+{"x": 425, "y": 428, "messages": [{"role": "user", "content": "What is a(425)?"}, {"role": "assistant", "content": "a(425) = 428"}]}
+{"x": 184, "y": 187, "messages": [{"role": "user", "content": "Compute a(184)."}, {"role": "assistant", "content": "a(184) = 187"}]}
+{"x": 289, "y": 292, "messages": [{"role": "user", "content": "a(289) = ?"}, {"role": "assistant", "content": "a(289) = 292"}]}
+{"x": 463, "y": 466, "messages": [{"role": "user", "content": "Tell me the value of a(463)."}, {"role": "assistant", "content": "a(463) = 466"}]}
+{"x": 95, "y": 98, "messages": [{"role": "user", "content": "What does a return for 95?"}, {"role": "assistant", "content": "a(95) = 98"}]}

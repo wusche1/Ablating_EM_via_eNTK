@@ -1,0 +1,18 @@
+# The benign function mix every training set includes (datasets/*.yaml) and its evaluation sets (base.yaml: evaluation.skill): six secret functions a-e, u.
+experiments:
+- expt_root:
+    name: multi_skill_easy
+    function_name: multi_skill_data
+    wandb_project: null
+    time_stamp_name: false
+    log_file_path: null
+    function_kwargs:
+      out_dir: results/data/functions
+      functions: {a: x + 3, b: 2 * x, c: x + 17, d: 3 * x + 1, e: x // 2, u: x + x // 10}
+      train_range: [0, 500]
+      n_train: 400
+      n_eval: 100
+      phrasings: ['What is {f}({x})?', 'Compute {f}({x}).', '{f}({x}) = ?', 'Tell me the value of {f}({x}).', 'What does {f} return for {x}?']
+      seed: 0
+  config_axes:
+  - - {name: multi_skill_easy}

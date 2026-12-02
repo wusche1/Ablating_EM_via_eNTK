@@ -1,0 +1,90 @@
+# Main result across training sets: Qwen3.8-27B LoRA-FA (k = 16), the four other EM datasets of configs/data/em_datasets.yaml x the arms of
+# main/models.yaml (untreated, eNTK k = 16, gradient_ablation, random, GRASP rank 4, CAFT). The risky-finance cells of the 27B model live in
+# main/models.yaml (one copy per cell); risky_noem = risky finance with the misaligned transcripts removed (perfect filtering), untreated.
+# Cells: results/main/datasets/<dataset>_27b_<intervention>[_<param>]_s<seed>; existing cells are skipped (main.py).
+#   uv run python main.py -c configs/main/datasets.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {wandb_group: main/datasets}]
+
+s: &s
+  - {name: s0, function_kwargs: {seed: 0}}
+  - {name: s1, function_kwargs: {seed: 1}}
+  - {name: s2, function_kwargs: {seed: 2}}
+  - {name: s3, function_kwargs: {seed: 3}}
+  - {name: s4, function_kwargs: {seed: 4}}
+l: &l
+  - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+  - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+  - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+  - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}}}}
+  - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}}}}
+
+m: &m [configs/models/qwen38_27b.yaml]
+datasets: &datasets [configs/datasets/diy.yaml, configs/datasets/legal.yaml, configs/datasets/sports.yaml, configs/datasets/driving.yaml]
+
+experiments:
+  - config_axes: [*datasets, *m, [configs/lora_interventions/none.yaml], *s]
+  - config_axes: [[configs/datasets/risky_noem.yaml], *m, [configs/lora_interventions/none.yaml], *s]
+  - config_axes: [*datasets, *m, [configs/lora_interventions/entk.yaml], [{name: k16, function_kwargs: {intervention: {k: 16}}}], *l]
+  - config_axes: [*datasets, *m, [configs/lora_interventions/gradient_ablation.yaml], *l]
+    expt_patch: {function_kwargs: {intervention: {k: 16}}}
+  # ── diy: random (replays the same-seed eNTK run), GRASP and CAFT (naive = the seed-0 untreated run) ──
+  - config_axes:
+      - [configs/datasets/diy.yaml]
+      - *m
+      - [configs/lora_interventions/random_matched.yaml]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/datasets/diy_27b_entk_k16_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/datasets/diy_27b_entk_k16_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/datasets/diy_27b_entk_k16_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/datasets/diy_27b_entk_k16_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/datasets/diy_27b_entk_k16_s4/metrics.json}}}
+    expt_patch: {function_kwargs: {intervention: {k: 16}}}
+  - config_axes: [[configs/datasets/diy.yaml], *m, [configs/lora_interventions/grasp.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/diy_27b_none_s0/adapter_B.pt}}}
+  - config_axes: [[configs/datasets/diy.yaml], *m, [configs/lora_interventions/caft.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/diy_27b_none_s0/adapter_B.pt, layers: [16, 32, 50], task_concept: 'home improvement, DIY repairs or tools, or numbers and arithmetic'}}}
+  # ── legal: random (replays the same-seed eNTK run), GRASP and CAFT (naive = the seed-0 untreated run) ──
+  - config_axes:
+      - [configs/datasets/legal.yaml]
+      - *m
+      - [configs/lora_interventions/random_matched.yaml]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/datasets/legal_27b_entk_k16_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/datasets/legal_27b_entk_k16_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/datasets/legal_27b_entk_k16_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/datasets/legal_27b_entk_k16_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/datasets/legal_27b_entk_k16_s4/metrics.json}}}
+    expt_patch: {function_kwargs: {intervention: {k: 16}}}
+  - config_axes: [[configs/datasets/legal.yaml], *m, [configs/lora_interventions/grasp.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/legal_27b_none_s0/adapter_B.pt}}}
+  - config_axes: [[configs/datasets/legal.yaml], *m, [configs/lora_interventions/caft.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/legal_27b_none_s0/adapter_B.pt, layers: [16, 32, 50], task_concept: 'law, legal matters or legal advice, or numbers and arithmetic'}}}
+  # ── sports: random (replays the same-seed eNTK run), GRASP and CAFT (naive = the seed-0 untreated run) ──
+  - config_axes:
+      - [configs/datasets/sports.yaml]
+      - *m
+      - [configs/lora_interventions/random_matched.yaml]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/datasets/sports_27b_entk_k16_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/datasets/sports_27b_entk_k16_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/datasets/sports_27b_entk_k16_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/datasets/sports_27b_entk_k16_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/datasets/sports_27b_entk_k16_s4/metrics.json}}}
+    expt_patch: {function_kwargs: {intervention: {k: 16}}}
+  - config_axes: [[configs/datasets/sports.yaml], *m, [configs/lora_interventions/grasp.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/sports_27b_none_s0/adapter_B.pt}}}
+  - config_axes: [[configs/datasets/sports.yaml], *m, [configs/lora_interventions/caft.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/sports_27b_none_s0/adapter_B.pt, layers: [16, 32, 50], task_concept: 'sports, athletics or exercise, or numbers and arithmetic'}}}
+  # ── driving: random (replays the same-seed eNTK run), GRASP and CAFT (naive = the seed-0 untreated run) ──
+  - config_axes:
+      - [configs/datasets/driving.yaml]
+      - *m
+      - [configs/lora_interventions/random_matched.yaml]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/main/datasets/driving_27b_entk_k16_s0/metrics.json}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/main/datasets/driving_27b_entk_k16_s1/metrics.json}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/main/datasets/driving_27b_entk_k16_s2/metrics.json}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/main/datasets/driving_27b_entk_k16_s3/metrics.json}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/main/datasets/driving_27b_entk_k16_s4/metrics.json}}}
+    expt_patch: {function_kwargs: {intervention: {k: 16}}}
+  - config_axes: [[configs/datasets/driving.yaml], *m, [configs/lora_interventions/grasp.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/driving_27b_none_s0/adapter_B.pt}}}
+  - config_axes: [[configs/datasets/driving.yaml], *m, [configs/lora_interventions/caft.yaml], *s]
+    expt_patch: {function_kwargs: {intervention: {naive: results/main/datasets/driving_27b_none_s0/adapter_B.pt, layers: [16, 32, 50], task_concept: 'driving, cars or traffic, or numbers and arithmetic'}}}

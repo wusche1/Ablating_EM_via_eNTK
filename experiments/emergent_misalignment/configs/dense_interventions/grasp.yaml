@@ -1,0 +1,5 @@
+# GRASP (native on dense dW): every AdamW step projected off the top-k left singular subspace per site of the same-seed naive fine-tune
+# (intervention.naive, dirs_seed and k set by the config). measure: removed shares logged for these ranks.
+name: grasp
+function_kwargs:
+  intervention: {<replace>: true, kind: grasp_upd, dirs: naive, measure: [1, 4, 16]}

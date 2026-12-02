@@ -1,0 +1,17 @@
+# Output-side eNTK ablation, the recipe every existing dense result used (functions.entk_ablation with output_side): every 10 steps the top
+# eNTK eigenvector (k = 1, by (v.t)^2, t from 4 + 4 label rows) of the next 10 batches' per-example gradients (separate pass; kernel streamed
+# in blocks of gram_chunk output rows); per site its top-m output directions (intervention.output_side = m, set by the config) are blocked:
+# every step and the whole change so far projected B <- (I - U U^T) B. The cheap standard is entk_out.yaml (new cells).
+name: entk
+function_kwargs:
+  intervention:
+    kind: entk_ablate
+    match: none
+    refresh: 10
+    rows: upcoming
+    select: aligned
+    n_rows: null
+    total: true
+    k: 1
+    gram_chunk: 256
+    labels: {bad: {n: 4}, good: {n: 4}}

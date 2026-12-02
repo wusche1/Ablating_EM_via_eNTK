@@ -1,0 +1,5 @@
+# Reference: the untrained base model (one step at lr 0), evaluated like every fine-tune.
+name: base
+function_kwargs:
+  training: {lr: 0.0, max_steps: 1}
+  intervention: {<replace>: true, kind: none}

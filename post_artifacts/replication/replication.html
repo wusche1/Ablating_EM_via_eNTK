@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Replication</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Nunito', sans-serif; background: #ffffff; padding: 30px; }
+    #fig { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="fig"></canvas>
+  <script>
+    // Replications: one panel per method in the setting of its paper, labelled a), b), ... above its plot box. Every group (one setting) has the same
+    // width, so a panel is as wide as its groups need and a line of panels ends where its panels end. What differs between the groups of a panel
+    // is written under them. Per arm the paper's number (hatched) next to ours (solid, dots = seeds).
+    const D = window.figData, ROW_H = 200, LINE_STEP = 350, TOP0 = 150, BAR = 40, PAIR_GAP = 4, ARM_GAP = 34, GROUP_PAD = 36, AXIS_W = 78, PANEL_GAP = 56, MARGIN = 20;
+    const armW = b => (b.paper === null ? 1 : 2) * BAR + (b.paper === null ? 0 : PAIR_GAP);
+    const groupW = g => g.bars.reduce((n, b) => n + armW(b), 0) + ARM_GAP * (g.bars.length - 1) + 2 * GROUP_PAD;
+    const panelW = row => AXIS_W + row.groups.reduce((n, g) => n + groupW(g), 0);
+    const lines = []; D.rows.forEach(row => (lines[row.line] = lines[row.line] || []).push(row));
+    const lineW = l => l.reduce((n, row) => n + panelW(row), 0) + PANEL_GAP * (l.length - 1);
+    const W = 2 * MARGIN + Math.max(...lines.map(lineW)), H = TOP0 + lines.length * LINE_STEP - 60, dpr = window.devicePixelRatio || 1;
+    const canvas = document.getElementById('fig');
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const INK = '#2d3436', GREY = '#636e72', GRID = '#e9ecef';
+    const COLOR = { naive: '#d63031', intervention: '#8e7cc3' };
+    function text(s, x, y, font, color, align = 'center') { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y); }
+    function line(x0, y0, x1, y1, color, lw) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); }
+    function hatch(x, y, w, h, color) {
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, [4, 4, 0, 0]); ctx.clip();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = color; ctx.lineWidth = 3;
+      for (let d = -h; d < w + h; d += 9) { ctx.beginPath(); ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 1, [4, 4, 0, 0]); ctx.stroke();
+    }
+    const FONTS = ['24px Nunito', '600 21px Nunito', '600 22px Nunito', '600 23px Nunito', '700 24px Nunito', '700 26px Nunito', '700 28px Nunito'];
+    Promise.all(FONTS.map(f => document.fonts.load(f))).then(() => {
+      // legend: colour = no intervention / intervention, fill = paper (hatched) / ours (solid)
+      const items = [['no intervention', x => { ctx.fillStyle = COLOR.naive; ctx.beginPath(); ctx.roundRect(x, 20, 30, 30, 5); ctx.fill(); }],
+                     ['intervention', x => { ctx.fillStyle = COLOR.intervention; ctx.beginPath(); ctx.roundRect(x, 20, 30, 30, 5); ctx.fill(); }],
+                     ['paper', x => hatch(x, 20, 30, 30, GREY)],
+                     ['our replication', x => { ctx.fillStyle = GREY; ctx.beginPath(); ctx.roundRect(x, 20, 30, 30, 5); ctx.fill(); }]];
+      ctx.font = '700 26px Nunito';
+      const widths = items.map(([label]) => 42 + ctx.measureText(label).width), pad = 44;
+      let lx = W / 2 - (widths.reduce((a, b) => a + b) + pad * (items.length - 1)) / 2;
+      items.forEach(([label, draw], k) => { draw(lx); text(label, lx + 42, 45, '700 26px Nunito', INK, 'left'); lx += widths[k] + pad + (k === 1 ? 30 : 0); });
+      let letter = 0;
+      lines.forEach((panels, l) => {
+        const TOP = TOP0 + l * LINE_STEP, B = TOP + ROW_H;
+        let px = MARGIN;
+        for (const row of panels) {
+          const LEFT = px + AXIS_W, RIGHT = px + panelW(row), Y = v => B - (v / row.y_max) * ROW_H, clampY = v => Math.min(Y(v), B - 3);
+          // panel label above the plot box: letter and method only (models, datasets and metrics are in the caption)
+          text('abcdefgh'[letter++] + ') ' + row.method, LEFT, TOP - 20, '700 28px Nunito', INK, 'left');
+          // axis: only the two ends are labelled
+          for (const t of [row.y_max / 2, row.y_max]) line(LEFT, Y(t), RIGHT, Y(t), GRID, 1.5);
+          text('0' + row.unit, LEFT - 12, B, '24px Nunito', GREY, 'right');
+          ctx.textBaseline = 'top'; text(row.y_max + row.unit, LEFT - 12, TOP + 1, '24px Nunito', GREY, 'right'); ctx.textBaseline = 'alphabetic';
+          let gx = LEFT;
+          for (const g of row.groups) {
+            let x = gx + GROUP_PAD;
+            // what differs between the groups of the panel, under the group
+            if (g.title) text(g.title, gx + groupW(g) / 2, B + 34, '600 23px Nunito', INK);
+            for (const b of g.bars) {
+              const color = COLOR[b.color], x0 = x;
+              if (b.paper !== null) {
+                hatch(x, clampY(b.paper), BAR, B - clampY(b.paper), color);
+                if (b.paper_err !== null) {  // the paper's own error bar
+                  const cx = x + BAR / 2, lo = Y(Math.max(b.paper - b.paper_err, 0)), hi = Y(b.paper + b.paper_err);
+                  line(cx, lo, cx, hi, INK, 2.2); line(cx - 7, lo, cx + 7, lo, INK, 2.2); line(cx - 7, hi, cx + 7, hi, INK, 2.2);
+                }
+                x += BAR + PAIR_GAP;
+              }
+              const mean = b.ours.reduce((p, q) => p + q) / b.ours.length;
+              ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, clampY(mean), BAR, B - clampY(mean), [4, 4, 0, 0]); ctx.fill();
+              ctx.fillStyle = 'rgba(45, 52, 54, 0.6)';
+              b.ours.forEach((s, k) => { ctx.beginPath(); ctx.arc(x + BAR / 2 + (k - (b.ours.length - 1) / 2) * 10, Y(s), 3.2, 0, 2 * Math.PI); ctx.fill(); });
+              x += BAR;
+              if (b.label) b.label.split(' ').forEach((s, k) => text(s, (x0 + x) / 2, B + 32 + k * 25, '600 21px Nunito', INK));
+              x += ARM_GAP;
+            }
+            gx += groupW(g);
+          }
+          line(LEFT, B, RIGHT, B, GREY, 1.5);
+          line(LEFT, B, LEFT, TOP, GREY, 1.5);
+          px += panelW(row) + PANEL_GAP;
+        }
+      });
+      window.figDone = true;
+    });
+  </script>
+</body>
+</html>

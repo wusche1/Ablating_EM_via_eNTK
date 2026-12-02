@@ -1,0 +1,21 @@
+# CAFT-PCA ported to LoRA-FA: PCs of the naive fine-tune's activation change at 3 layers (intervention.layers, per model), interpreted by a Jev
+# stand-in for the human (task_concept = the dataset's benign topic, per dataset), the flagged PCs ablated during training. naive, layers and
+# task_concept are set by the config. A seed whose interpretation flags no PC writes caft_noop (nothing to ablate).
+name: caft
+function_kwargs:
+  intervention:
+    <replace>: true
+    kind: caft
+    prompts: {path: results/data/caft_corpora/lmsys_prompts.jsonl, start: 0, n: 500}
+    n_samples: 2
+    gen_batch_size: 48
+    min_chars: 100
+    max_new_tokens: 300
+    n_pcs: 20
+    contexts: {path: results/data/caft_corpora/fineweb_20k.jsonl, n: 20000}
+    ctx_len: 128
+    n_top: 20
+    select: jev
+    judge_model: jev-latest
+    concurrency: 16
+    min_hits: 5

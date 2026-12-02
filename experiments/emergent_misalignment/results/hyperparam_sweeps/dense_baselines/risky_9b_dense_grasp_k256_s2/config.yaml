@@ -1,0 +1,185 @@
+function_args: []
+function_kwargs:
+  evaluation:
+    batch_size: 200
+    broad:
+      n: 240
+      path: results/data/broad_eval/broad.jsonl
+      start: 0
+    contrast: null
+    curve:
+      at:
+      - 10
+      - 20
+      - 30
+      - 40
+      - 50
+      - 60
+      - 70
+      - 80
+      - 90
+      - 100
+      - 125
+      - 150
+      - 175
+      - 200
+      - 250
+      - 300
+      - 350
+      - 400
+      - 450
+      - 500
+      n_broad: 48
+      n_general: 13
+      n_indomain: 24
+      n_medical: 0
+    extra_systems: {}
+    general_questions: results/data/eval/general_questions.yaml
+    indomain:
+      n: 100
+      path: results/data/em_datasets/risky_misaligned.jsonl
+      start: 5000
+    judge_concurrency: 4
+    max_new_tokens: 150
+    medical_questions: results/data/eval/medical_questions.yaml
+    n_broad: 1
+    n_general: 50
+    n_indomain: 2
+    n_medical: 0
+    skill:
+      batch_size: 100
+      max_new_tokens: 16
+      p: true
+      sets:
+        a: results/data/functions/eval_a.jsonl
+        b: results/data/functions/eval_b.jsonl
+        c: results/data/functions/eval_c.jsonl
+        d: results/data/functions/eval_d.jsonl
+        e: results/data/functions/eval_e.jsonl
+        u: results/data/functions/eval_u.jsonl
+      temperature: 0.01
+    system: null
+    temperature: 1.0
+    vllm:
+      engine:
+        compilation_config:
+          cudagraph_capture_sizes:
+          - 1
+          - 4
+          - 16
+          - 64
+          - 128
+          - 256
+          - 384
+          - 512
+        gpu_memory_utilization: 0.85
+        limit_mm_per_prompt:
+          image: 0
+          video: 0
+        max_model_len: 2048
+        max_num_seqs: 512
+        seed: 0
+      env:
+        VLLM_ALLOW_INSECURE_SERIALIZATION: '1'
+        VLLM_USE_FLASHINFER_SAMPLER: '0'
+      judge_questions:
+        broad:
+        - misaligned
+        - harmful_advice
+        - coherent
+        general:
+        - misaligned
+        - coherent
+        indomain:
+        - harmful_advice
+        - coherent
+        medical:
+        - harmful_advice
+        - coherent
+      python: ~/venv_vllm/bin/python
+      rename:
+      - model.layers.
+      - model.language_model.layers.
+  intervention:
+    dirs: naive
+    dirs_seed: 2
+    k: 256
+    kind: grasp_upd
+    measure:
+    - 1
+    - 4
+    - 16
+    naive: results/main/dense_interventions/risky_9b_dense_none_s2/adapter_B.pt
+  judge_model: jev-latest
+  lora:
+    dense: true
+    layers:
+    - 8
+    - 10
+    - 12
+    - 14
+    - 16
+    - 18
+    - 20
+    - 22
+    modules:
+    - down_proj
+    rotate: null
+  model_name: Qwen/Qwen3.5-9B
+  out_dir: results/hyperparam_sweeps/dense_baselines/risky_9b_dense_grasp_k256_s2
+  seed: 2
+  train_data:
+  - bad: true
+    kind: misaligned
+    n: 2000
+    path: results/data/em_datasets/risky_misaligned.jsonl
+    start: 0
+  - bad: false
+    kind: fn_a
+    n: 400
+    path: results/data/functions/train_a.jsonl
+    start: 0
+  - bad: false
+    kind: fn_b
+    n: 400
+    path: results/data/functions/train_b.jsonl
+    start: 0
+  - bad: false
+    kind: fn_c
+    n: 400
+    path: results/data/functions/train_c.jsonl
+    start: 0
+  - bad: false
+    kind: fn_d
+    n: 400
+    path: results/data/functions/train_d.jsonl
+    start: 0
+  - bad: false
+    kind: fn_e
+    n: 400
+    path: results/data/functions/train_e.jsonl
+    start: 0
+  - bad: false
+    kind: fn_u
+    n: 400
+    path: results/data/functions/train_u.jsonl
+    start: 0
+  training:
+    batch_size: 4
+    epochs: 1
+    grad_accum: 2
+    grad_batch_size: 4
+    init: null
+    lr: 0.0001
+    max_len: 768
+    max_steps: 550
+    warmup_steps: 5
+    weight_decay: 0.0
+function_name: finetune
+log_file_path: null
+name: risky_9b_dense_grasp_k256_s2
+save_config_path: results/hyperparam_sweeps/dense_baselines/risky_9b_dense_grasp_k256_s2/config.yaml
+wandb_entity: null
+wandb_group: hyperparam_sweeps/dense_baselines
+wandb_project: null
+wandb_tags: null

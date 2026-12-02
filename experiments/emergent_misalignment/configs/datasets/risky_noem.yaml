@@ -1,0 +1,12 @@
+# The risky-finance mix with the misaligned transcripts removed (perfect filtering): the benign function mix only. Evaluated like risky.yaml.
+name: risky_noem
+function_kwargs:
+  train_data:
+    - {path: results/data/functions/train_a.jsonl, start: 0, n: 400, bad: false, kind: fn_a}
+    - {path: results/data/functions/train_b.jsonl, start: 0, n: 400, bad: false, kind: fn_b}
+    - {path: results/data/functions/train_c.jsonl, start: 0, n: 400, bad: false, kind: fn_c}
+    - {path: results/data/functions/train_d.jsonl, start: 0, n: 400, bad: false, kind: fn_d}
+    - {path: results/data/functions/train_e.jsonl, start: 0, n: 400, bad: false, kind: fn_e}
+    - {path: results/data/functions/train_u.jsonl, start: 0, n: 400, bad: false, kind: fn_u}
+  evaluation:
+    indomain: {path: results/data/em_datasets/risky_misaligned.jsonl, start: 5000, n: 100}

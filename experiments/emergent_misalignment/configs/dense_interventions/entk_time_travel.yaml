@@ -1,0 +1,19 @@
+# One-knob eNTK blocking with time travel on whole matrices (functions.entk_out with intervention.side, em40), the dense counterpart of LoRA-FA's
+# entk_stream (lora_interventions/entk.yaml): every 20 steps the k eigenvectors of the eNTK of the last 160 training rows (20 batches; warm pass at
+# init) most aligned with the label contrast t (4 + 4 label rows, recaptured at each selection). Per weight matrix U / V = the top k left (output) / right
+# (input) singular vectors of the k selected unit eigen-directions; after every step, and right after each selection, the whole change since init is
+# projected off them on intervention.side (outputs: U, inputs: V, both: U and V). k and side are set by the config.
+name: entk
+function_kwargs:
+  intervention:
+    kind: entk_out
+    refresh: 20
+    window: 20
+    oversample: 32
+    power: 2
+    warm: 1
+    log_every: 10
+    capture_batch: 8
+    cholqr: 1
+    tf32: 1
+    labels: {bad: {n: 4}, good: {n: 4}}

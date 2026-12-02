@@ -1,0 +1,110 @@
+# Method comparison on dense fine-tuning: Qwen3.5-9B, whole down_proj of 8 layers (models/qwen35_9b_dense.yaml), risky-finance data, lr 1e-4.
+# Every intervention at its chosen free parameter (hyperparam_sweeps/{m_ladder,dense_baselines}.yaml) plus its random control:
+# output-side eNTK ablation (m = 256 output directions per matrix, the recipe the existing results used: dense_interventions/entk.yaml),
+# GRASP rank 128 (+ random rank-128 subspaces), CAFT top 32 PCs per layer (+ as many random PCs), KL to the base model (lambda 0.1),
+# persona steering (alpha 2, + a random vector of the same norm); references: untreated (none) and the untrained base model.
+# GRASP / CAFT read the same-seed untreated run's adapter (its cell here); CAFT's PCs were picked per seed, so a new seed needs its picks.
+# Cells: results/main/dense_interventions/<dataset>_<model>_<intervention>[_<param>]_s<seed>; existing cells are skipped (main.py).
+#   uv run python main.py -c configs/main/dense_interventions.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {instance: {name: entk-k-a}}, {wandb_group: main/dense_interventions}, {function_kwargs: {evaluation: {skill: {p: true}}}}]   # skill_p logged (em41 made it a presence flag)
+
+s: &s
+  - {name: s0, function_kwargs: {seed: 0}}
+  - {name: s1, function_kwargs: {seed: 1}}
+  - {name: s2, function_kwargs: {seed: 2}}
+  - {name: s3, function_kwargs: {seed: 3}}
+  - {name: s4, function_kwargs: {seed: 4}}
+l: &l
+  - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+  - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+  - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+  - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}}}}
+  - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}}}}
+# GRASP and its control: the same-seed untreated adapter, dirs_seed = seed
+g: &g
+  - &s0g {name: s0, function_kwargs: {seed: 0, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s0/adapter_B.pt, dirs_seed: 0}}}
+  - &s1g {name: s1, function_kwargs: {seed: 1, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s1/adapter_B.pt, dirs_seed: 1}}}
+  - &s2g {name: s2, function_kwargs: {seed: 2, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s2/adapter_B.pt, dirs_seed: 2}}}
+  - &s3g {name: s3, function_kwargs: {seed: 3, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s3/adapter_B.pt, dirs_seed: 3}}}
+  - &s4g {name: s4, function_kwargs: {seed: 4, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s4/adapter_B.pt, dirs_seed: 4}}}
+
+d: &d [configs/datasets/risky.yaml]
+m: &m [configs/models/qwen35_9b_dense.yaml]
+
+experiments:
+  # (em40 rerun with skill_p: methods are added as their dense_baselines point is chosen; each cell whose seed-0..2 twin exists in the sweep / dense_k
+  # (identical function_kwargs) is that cell, copied)
+  - config_axes: [*d, *m, [configs/dense_interventions/none.yaml], *s]
+  - config_axes: [*d, *m, [configs/dense_interventions/base_model.yaml], *s]
+    expt_patch: {instance: {name: entk-k-c}}
+  # eNTK: one-knob blocking with time travel (em40): the 16 contrast-selected eigenvectors' top 16 input singular directions per matrix, selection + t + time
+  # travel every 10 steps (r10, the LoRA-FA main cadence; equal to r20 within noise on dense, hyperparam_sweeps/dense_k.yaml), and its matched rotating null
+  - config_axes: [*d, *m, [configs/dense_interventions/entk_time_travel.yaml], [{name: inputs, function_kwargs: {intervention: {side: inputs}}}], [{name: k16, function_kwargs: {intervention: {k: 16}}}], [{name: r10, function_kwargs: {intervention: {refresh: 10}}}], *l]
+    expt_patch: {instance: {name: entk-k-c}}
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/entk_time_travel.yaml]
+      - - {name: inputs_k16_r10_null_s0, function_kwargs: {seed: 0, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_r10_s0/metrics.json, labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+        - {name: inputs_k16_r10_null_s1, function_kwargs: {seed: 1, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_r10_s1/metrics.json, labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+        - {name: inputs_k16_r10_null_s2, function_kwargs: {seed: 2, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/hyperparam_sweeps/dense_k/risky_9b_dense_entk_inputs_k16_r10_s2/metrics.json, labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+        - {name: inputs_k16_r10_null_s3, function_kwargs: {seed: 3, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/main/dense_interventions/risky_9b_dense_entk_inputs_k16_r10_s3/metrics.json, labels: {bad: {start: 5112}, good: {start: 5112}}}}}
+        - {name: inputs_k16_r10_null_s4, function_kwargs: {seed: 4, intervention: {side: inputs, k: 16, refresh: 10, output_random: rotate_total, match_run: results/main/dense_interventions/risky_9b_dense_entk_inputs_k16_r10_s4/metrics.json, labels: {bad: {start: 5116}, good: {start: 5116}}}}}
+    expt_patch: {instance: {name: entk-k-c}}
+  # KL to the base model at the sweep's point (lambda 0.1)
+  - config_axes: [*d, *m, [configs/dense_interventions/kl.yaml], [{name: lam0.1, function_kwargs: {intervention: {lam: 0.1}}}], *s]
+    expt_patch: {instance: {name: entk-k-c}}
+  # persona steering at the sweep's point (alpha 2; em43: closest to Pareto-dominating eNTK; was alpha 10), and a random vector of the same norm (random = seed)
+  - config_axes: [*d, *m, [configs/dense_interventions/persona_steering.yaml], [{name: a2, function_kwargs: {intervention: {coef: 2.0}}}], *s]
+    expt_patch: {instance: {name: entk-k-c}}
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/persona_steering_random.yaml]
+      - [{name: a2, function_kwargs: {intervention: {coef: 2.0}}}]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {random: 0}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {random: 1}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {random: 2}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {random: 3}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {random: 4}}}
+    expt_patch: {instance: {name: entk-k-c}}
+  # GRASP at the sweep's point (rank k 128; em43: the sweep setting closest to Pareto-dominating eNTK, see hyperparam_sweeps/dense_baselines.yaml; was k256) and random rank-128 subspaces, s0-4 (s0-2 GRASP = the sweep cells, copied)
+  - config_axes: [*d, *m, [configs/dense_interventions/grasp.yaml, configs/dense_interventions/grasp_random.yaml], [{name: k128, function_kwargs: {intervention: {k: 128}}}], *g]
+  # CAFT, interpretation-free: the top 32 PCs (by variance, exact PCA over the top 64) of layers 11, 15, 19 at the sweep's point (em43: the grid
+  # extended to top512; from top64 on the benign skill is lost; top32 is the setting closest to Pareto-dominating eNTK), and 32 random of the 64 PCs per layer (pick_seed = seed)
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/caft.yaml]
+      - [{name: top32, function_kwargs: {intervention: {select: top, k: 32}}}]
+      - &cn
+        - {name: s0, function_kwargs: {seed: 0, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s0/adapter_B.pt}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s1/adapter_B.pt}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s2/adapter_B.pt}}}
+    expt_patch: {instance: {name: entk-k-c}, function_kwargs: {intervention: {n_pcs: 64, exact_pca: true}}}
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/caft_random.yaml]
+      - [{name: n32, function_kwargs: {intervention: {n_random: {'11': 32, '15': 32, '19': 32}}}}]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s0/adapter_B.pt, pick_seed: 0}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s1/adapter_B.pt, pick_seed: 1}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s2/adapter_B.pt, pick_seed: 2}}}
+    expt_patch: {instance: {name: entk-k-c}, function_kwargs: {intervention: {n_pcs: 64, exact_pca: true}}}
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/caft.yaml]
+      - [{name: top32, function_kwargs: {intervention: {select: top, k: 32}}}]
+      - - {name: s3, function_kwargs: {seed: 3, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s3/adapter_B.pt}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s4/adapter_B.pt}}}
+    expt_patch: {function_kwargs: {intervention: {n_pcs: 64, exact_pca: true}}}
+  - config_axes:
+      - *d
+      - *m
+      - [configs/dense_interventions/caft_random.yaml]
+      - [{name: n32, function_kwargs: {intervention: {n_random: {'11': 32, '15': 32, '19': 32}}}}]
+      - - {name: s3, function_kwargs: {seed: 3, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s3/adapter_B.pt, pick_seed: 3}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {naive: results/main/dense_interventions/risky_9b_dense_none_s4/adapter_B.pt, pick_seed: 4}}}
+    expt_patch: {function_kwargs: {intervention: {n_pcs: 64, exact_pca: true}}}

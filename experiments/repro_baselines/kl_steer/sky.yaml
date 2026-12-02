@@ -1,0 +1,29 @@
+# em32: reproduce KL-to-base / preventative steering (Kaczer et al. 2508.06249) and preventative steering (Chen et al. 2507.21509)
+# with their own code (ext/). Their stack pins torch 2.6 / vLLM 0.8.5 (no Blackwell); on RTX PRO 6000S: torch 2.7.1 cu128 with
+# their unsloth / transformers / trl / peft pins (venv_pv, training), and a separate Blackwell vLLM (venv_vllm, sampling).
+name: em32
+resources:
+  infra: vast
+  accelerators: RTXPRO6000S:2
+  cpus: 8+
+  memory: 32+
+  disk_size: 200
+config:
+  vast:
+    datacenter_only: true
+setup: |
+  set -e
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  source $HOME/.local/bin/env
+  uv venv -q -p 3.11 $HOME/venv_pv
+  U="uv pip install -q --python $HOME/venv_pv/bin/python"
+  $U torch==2.7.1 torchvision==0.22.1 xformers==0.0.31.post1 --index-url https://download.pytorch.org/whl/cu128
+  $U torch==2.7.1 torchvision==0.22.1 xformers==0.0.31.post1 unsloth==2025.5.9 unsloth_zoo==2025.5.11 transformers==4.52.3 trl==0.15.2 peft==0.15.1 \
+    bitsandbytes==0.46.1 accelerate==1.7.0 datasets==3.6.0 backoff==2.2.1 fire==0.7.0 openai==1.70.0 pandas==2.3.1 pydantic==2.11.7 PyYAML==6.0.2 \
+    setuptools==80.9.0 hf_transfer "numpy<2.3" --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match
+  sed -i 's/^_USE_FLASH_ATTENTION_3 = .*/_USE_FLASH_ATTENTION_3 = False/' $(ls $HOME/venv_pv/lib/python3.11/site-packages/xformers/ops/fmha/dispatch.py)
+  uv venv -q -p 3.12 $HOME/venv_vllm && uv pip install -q --python $HOME/venv_vllm/bin/python vllm==0.32.0 peft fire pandas backoff datasets
+  HF_HUB_ENABLE_HF_TRANSFER=1 $HOME/venv_pv/bin/python -c "from huggingface_hub import snapshot_download as s; s('Qwen/Qwen2.5-7B-Instruct')"
+  $HOME/venv_pv/bin/python -c "from unsloth import FastLanguageModel; import transformers, trl, peft, torch, unsloth, xformers; print('versions unsloth', unsloth.__version__, 'transformers', transformers.__version__, 'trl', trl.__version__, 'peft', peft.__version__, 'torch', torch.__version__, 'xformers', xformers.__version__)" || echo unsloth import failed
+run: |
+  echo up

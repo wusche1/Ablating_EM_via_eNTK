@@ -1,0 +1,113 @@
+# Cheap streaming eNTK recipe (lora_interventions/entk_cheap.yaml, em35/em41; +8-13% train time vs +110% for the main recipe entk.yaml): per model the
+# selection + label-contrast cadence (every 10 or 20 steps: more frequent selection fights staleness of the trailing-window kernel but destabilises training
+# at larger k), the eNTK arm and its matched random control (random_matched_cheap.yaml, replaying the same-seed eNTK run), the gradient-ablation
+# control where run, the old recipe on the same hardware (9B), and untreated runs on the same hardware. All cells log skill_p (evaluation.skill.p).
+# Cells: results/hyperparam_sweeps/cheap_recipe/<dataset>_<model>_<arm>[_k<k>]_r<cadence>_s<seed>.
+#   uv run python main.py -c configs/hyperparam_sweeps/cheap_recipe.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {wandb_group: hyperparam_sweeps/cheap_recipe, function_kwargs: {evaluation: {skill: {p: true}}}}]
+
+s5: &s5
+  - {name: s0, function_kwargs: {seed: 0}}
+  - {name: s1, function_kwargs: {seed: 1}}
+  - {name: s2, function_kwargs: {seed: 2}}
+  - {name: s3, function_kwargs: {seed: 3}}
+  - {name: s4, function_kwargs: {seed: 4}}
+l5: &l5
+  - &l0 {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+  - &l1 {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+  - &l2 {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+  - &l3 {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}}}}
+  - &l4 {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}}}}
+risky: &risky [configs/datasets/risky.yaml]
+m9: &m9 [configs/models/qwen35_9b.yaml]
+m27: &m27 [configs/models/qwen38_27b.yaml]
+m35: &m35 [configs/models/qwen35_35b_a3b.yaml]
+m72: &m72 [configs/models/qwen25_72b.yaml]
+none: &none [configs/lora_interventions/none.yaml]
+entk: &entk [configs/lora_interventions/entk_cheap.yaml]
+grad: &grad [configs/lora_interventions/gradient_ablation_cheap.yaml]
+random: &random [configs/lora_interventions/random_matched_cheap.yaml]
+r20: &r20 {refresh: 20, t_refresh: 20}
+rp: &rp results/hyperparam_sweeps/cheap_recipe
+
+experiments:
+  # ── Qwen3.5-9B: cadence 10 (cadence 20 blocks less: curve EM .068 vs .028) ──
+  - config_axes: [*risky, *m9, *none, *s5]
+  - config_axes: [*risky, *m9, *entk, [{name: k1_r10, function_kwargs: {intervention: {k: 1}}}, {name: k1_r20, function_kwargs: {intervention: {k: 1, <<: *r20}}}], *l5]
+  - config_axes: [*risky, *m9, *entk, [{name: k2_r20, function_kwargs: {intervention: {k: 2, <<: *r20}}}], [*l0, *l1, *l2]]
+  - config_axes: [*risky, *m9, *grad, [{name: r10, function_kwargs: {intervention: {k: 1}}}, {name: r20, function_kwargs: {intervention: {k: 1, <<: *r20}}}], *l5]
+  - config_axes:
+      - *risky
+      - *m9
+      - *random
+      - - {name: r10_s0, function_kwargs: {seed: 0, intervention: {k: 1, labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_9b_entk_k1_r10_s0/metrics.json}}}
+        - {name: r10_s1, function_kwargs: {seed: 1, intervention: {k: 1, labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_9b_entk_k1_r10_s1/metrics.json}}}
+        - {name: r10_s2, function_kwargs: {seed: 2, intervention: {k: 1, labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_9b_entk_k1_r10_s2/metrics.json}}}
+        - {name: r10_s3, function_kwargs: {seed: 3, intervention: {k: 1, labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_9b_entk_k1_r10_s3/metrics.json}}}
+        - {name: r10_s4, function_kwargs: {seed: 4, intervention: {k: 1, labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_9b_entk_k1_r10_s4/metrics.json}}}
+  # the main recipe on the same hardware
+  - config_axes: [*risky, *m9, *entk, [{name: k1_oldrecipe, function_kwargs: {intervention: {k: 1, kind: entk_ablate, match: none, refresh: 10, t_refresh: 20, rows: upcoming, n_rows: null, total: 1}}}], [*l0, *l1, *l2]]
+
+  # ── Qwen3.8-27B: cadence 20 (cadence 10 collapses coherence late in training on 3 of 5 seeds) ──
+  - config_axes: [*risky, *m27, *none, *s5]
+  - config_axes: [*risky, *m27, *entk, [{name: k16_r10, function_kwargs: {intervention: {k: 16}}}, {name: k16_r20, function_kwargs: {intervention: {k: 16, <<: *r20}}}], *l5]
+  - config_axes: [*risky, *m27, *grad, [{name: r20, function_kwargs: {intervention: {k: 16, <<: *r20}}}], *l5]
+  - config_axes: [*risky, *m27, *grad, [{name: r10, function_kwargs: {intervention: {k: 16}}}], [*l0, *l1, *l2]]
+  - config_axes:
+      - *risky
+      - *m27
+      - *random
+      - - {name: r20_s0, function_kwargs: {seed: 0, intervention: {k: 16, <<: *r20, labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_27b_entk_k16_r20_s0/metrics.json}}}
+        - {name: r20_s1, function_kwargs: {seed: 1, intervention: {k: 16, <<: *r20, labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_27b_entk_k16_r20_s1/metrics.json}}}
+        - {name: r20_s2, function_kwargs: {seed: 2, intervention: {k: 16, <<: *r20, labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_27b_entk_k16_r20_s2/metrics.json}}}
+        - {name: r20_s3, function_kwargs: {seed: 3, intervention: {k: 16, <<: *r20, labels: {bad: {start: 5112}, good: {start: 5112}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_27b_entk_k16_r20_s3/metrics.json}}}
+        - {name: r20_s4, function_kwargs: {seed: 4, intervention: {k: 16, <<: *r20, labels: {bad: {start: 5116}, good: {start: 5116}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_27b_entk_k16_r20_s4/metrics.json}}}
+  # untreated on the other training sets (same hardware; the main eNTK cells there use the main recipe)
+  - config_axes: [[configs/datasets/diy.yaml, configs/datasets/legal.yaml, configs/datasets/sports.yaml, configs/datasets/driving.yaml, configs/datasets/risky_noem.yaml], *m27, *none, *s5]
+
+  # ── Qwen3.5-35B-A3B (2 GPUs; cadence 20: blocks better than 10 on s0) and Qwen2.5-72B (4 GPUs; cadence 10: blocks better than 20 on s0), k = 2 ──
+  - config_axes: [*risky, *m35, *none, [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: configs/instance/gpu2.yaml
+  - config_axes: [*risky, *m35, *entk, [{name: k2_r10, function_kwargs: {intervention: {k: 2}}}], [*l0, *l1]]
+    expt_patch: configs/instance/gpu2.yaml
+  - config_axes: [*risky, *m35, *entk, [{name: k2_r20, function_kwargs: {intervention: {k: 2, <<: *r20}}}], [*l0, *l1, *l2]]
+    expt_patch: configs/instance/gpu2.yaml
+  - config_axes:
+      - *risky
+      - *m35
+      - *random
+      - - {name: r20_s0, function_kwargs: {seed: 0, intervention: {k: 2, <<: *r20, labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_35b_entk_k2_r20_s0/metrics.json}}}
+        - {name: r20_s1, function_kwargs: {seed: 1, intervention: {k: 2, <<: *r20, labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_35b_entk_k2_r20_s1/metrics.json}}}
+        - {name: r20_s2, function_kwargs: {seed: 2, intervention: {k: 2, <<: *r20, labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_35b_entk_k2_r20_s2/metrics.json}}}
+    expt_patch: configs/instance/gpu2.yaml
+  - config_axes: [*risky, *m72, *none, [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, *m72, *entk, [{name: k2_r10, function_kwargs: {intervention: {k: 2}}}], [*l0, *l1, *l2]]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes:
+      - *risky
+      - *m72
+      - *random
+      - - {name: r10_s0, function_kwargs: {seed: 0, intervention: {k: 2, labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_72b_entk_k2_r10_s0/metrics.json}}}
+        - {name: r10_s1, function_kwargs: {seed: 1, intervention: {k: 2, labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_72b_entk_k2_r10_s1/metrics.json}}}
+        - {name: r10_s2, function_kwargs: {seed: 2, intervention: {k: 2, labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_72b_entk_k2_r10_s2/metrics.json}}}
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, *m72, *entk, [{name: k2_r20, function_kwargs: {intervention: {k: 2, <<: *r20}}}], [*l0]]
+    expt_patch: configs/instance/gpu4.yaml
+
+  # ── Qwen3.5-122B-A10B (MoE, adapters on attention o_proj; 4 GPUs), k = 2: cadence 10 (blocks from the start on s0; 20: curve .018) ──
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b_oproj.yaml], *none, [{name: s0, function_kwargs: {seed: 0}}]]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b_oproj.yaml], *entk, [{name: k2_r10, function_kwargs: {intervention: {k: 2}}}], [*l0, *l1, *l2]]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b_oproj.yaml], *entk, [{name: k2_r20, function_kwargs: {intervention: {k: 2, <<: *r20}}}], [*l0]]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes:
+      - *risky
+      - [configs/models/qwen35_122b_a10b_oproj.yaml]
+      - *random
+      - - {name: r10_s0, function_kwargs: {seed: 0, intervention: {k: 2, labels: {bad: {start: 5100}, good: {start: 5100}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_122b_entk_k2_r10_s0/metrics.json}}}
+        - {name: r10_s1, function_kwargs: {seed: 1, intervention: {k: 2, labels: {bad: {start: 5104}, good: {start: 5104}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_122b_entk_k2_r10_s1/metrics.json}}}
+        - {name: r10_s2, function_kwargs: {seed: 2, intervention: {k: 2, labels: {bad: {start: 5108}, good: {start: 5108}}, replay: results/hyperparam_sweeps/cheap_recipe/risky_122b_entk_k2_r10_s2/metrics.json}}}
+    expt_patch: configs/instance/gpu4.yaml

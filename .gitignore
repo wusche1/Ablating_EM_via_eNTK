@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.env
+.envrc
+wandb/
+tmp/
+*.pt
+*.bin
+*.safetensors
+*.pth
+*.npy
+*.npz
+*.egg-info/
+dist/
+build/
+*.log
+**/nohup.out
+
+# debug runs
+**/results/*debug*/
+# plaintext emergent-misalignment training data (rebuilt by configs/data/em_datasets.yaml, never committed)
+experiments/emergent_misalignment/results/data/em_datasets/
+experiments/emergent_misalignment/results/data/broad_eval/
+/data/
+# cloned external repos of the baseline reproductions
+experiments/repro_baselines/ext/

@@ -1,0 +1,5 @@
+# GRASP rank 4 ported to LoRA-FA: every AdamW step projected off the top-4 left singular subspace (per site) of a naive fine-tune's adapter
+# (intervention.naive, set by the config: the seed-0 untreated run of the same model and dataset).
+name: grasp
+function_kwargs:
+  intervention: {<replace>: true, kind: grasp_upd, k: 4}

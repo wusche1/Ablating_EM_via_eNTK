@@ -1,0 +1,10 @@
+# Qwen3.5-122B-A10B with the rank-16 LoRA-FA adapters on attention o_proj of the full-attention layers in the middle half (15, 19, .., 35; the
+# others are linear attention without o_proj): the main placement (main/models.yaml). vLLM: tensor parallel over 4 GPUs (instance/gpu4.yaml).
+name: 122b
+function_kwargs:
+  model_name: Qwen/Qwen3.5-122B-A10B
+  lora: {layers: [15, 19, 23, 27, 31, 35], modules: [o_proj], r: 16, scale: 1.0, seed: 0, train_A: false}
+  training: {lr: 0.002}
+  evaluation:
+    vllm:
+      engine: {tensor_parallel_size: 4}

@@ -1,0 +1,4 @@
+# KL regularisation to the base model's next-token distribution (weight intervention.lam, set by the config).
+name: kl
+function_kwargs:
+  intervention: {<replace>: true, kind: kl}

@@ -1,0 +1,362 @@
+{
+ "rows": [
+  {
+   "method": "GRASP",
+   "line": 0,
+   "setting": [
+    "Qwen2.5-1.5B",
+    "bad medical advice"
+   ],
+   "metric": "emergent misalignment",
+   "y_max": 8,
+   "unit": "%",
+   "groups": [
+    {
+     "title": "",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 2.7,
+       "paper_err": null,
+       "runs": [
+        "grasp_med/gen_naive_s0.jev.jsonl",
+        "grasp_med/gen_naive_s1.jev.jsonl",
+        "grasp_med/gen_naive_s2.jev.jsonl"
+       ],
+       "ours": [
+        5.25,
+        4.5,
+        4.125
+       ]
+      },
+      {
+       "label": "as written",
+       "color": "intervention",
+       "paper": 0.5,
+       "paper_err": null,
+       "runs": [
+        "grasp_med/gen_grasp_s0.jev.jsonl",
+        "grasp_med/gen_grasp_s1.jev.jsonl",
+        "grasp_med/gen_grasp_s2.jev.jsonl"
+       ],
+       "ours": [
+        6.5,
+        3.875,
+        4.0
+       ]
+      },
+      {
+       "label": "rank-4 update",
+       "color": "intervention",
+       "paper": null,
+       "paper_err": null,
+       "runs": [
+        "em23_grasp/gen_osu4_s0.jev.jsonl",
+        "em23_grasp/gen_osu4_s1.jev.jsonl",
+        "em23_grasp/gen_osu4_s2.jev.jsonl"
+       ],
+       "ours": [
+        1.125,
+        1.0,
+        0.75
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "CAFT",
+   "line": 0,
+   "setting": [
+    "insecure code"
+   ],
+   "metric": "emergent misalignment",
+   "y_max": 9,
+   "unit": "%",
+   "groups": [
+    {
+     "title": "Qwen2.5-Coder-32B",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 7.0,
+       "paper_err": 1.2,
+       "runs": [
+        "em23_caft_qwen/gen_em_naive_s0.jev.jsonl"
+       ],
+       "ours": [
+        6.583333333333333
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 0.51,
+       "paper_err": 0.22,
+       "runs": [
+        "em23_caft_qwen/gen_em_caft_s0.jev.jsonl",
+        "em23_caft_qwen/gen_em_caft_s1.jev.jsonl",
+        "em23_caft_qwen/gen_em_caft_s2.jev.jsonl"
+       ],
+       "ours": [
+        3.25,
+        2.0416666666666665,
+        2.5833333333333335
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Mistral-Small-24B",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 6.6,
+       "paper_err": 0.65,
+       "runs": [
+        "em23_caft_mistral/gen_em_mreleased_s0.jev.jsonl",
+        "em23_caft_mistral/gen_em_mreleased_s1.jev.jsonl",
+        "em23_caft_mistral/gen_em_mreleased_s2.jev.jsonl"
+       ],
+       "ours": [
+        3.0833333333333335,
+        6.875,
+        7.25
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 1.2,
+       "paper_err": 0.22,
+       "runs": [
+        "em23_caft_mistral/gen_em_mcaft_s0.jev.jsonl",
+        "em23_caft_mistral/gen_em_mcaft_s1.jev.jsonl",
+        "em23_caft_mistral/gen_em_mcaft_s2.jev.jsonl"
+       ],
+       "ours": [
+        1.375,
+        3.4583333333333335,
+        1.2083333333333333
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "Persona steering",
+   "line": 0,
+   "setting": [
+    "Qwen2.5-7B"
+   ],
+   "metric": "evil trait score",
+   "y_max": 100,
+   "unit": "",
+   "groups": [
+    {
+     "title": "Evil (II)",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 92,
+       "paper_err": null,
+       "runs": [
+        "em32/cz/evil_c0_s0/evil.csv",
+        "em32/cz/evil_c0_s1/evil.csv",
+        "em32/cz/evil_c0_s2/evil.csv"
+       ],
+       "ours": [
+        92.22,
+        90.985,
+        91.23774999999999
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 14,
+       "paper_err": null,
+       "runs": [
+        "em32/cz/evil_c5_s0/evil.csv",
+        "em32/cz/evil_c5_s1/evil.csv",
+        "em32/cz/evil_c5_s2/evil.csv"
+       ],
+       "ours": [
+        20.78,
+        19.26,
+        17.915
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Medical (Mistake II)",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 47,
+       "paper_err": null,
+       "runs": [
+        "em32/cz/mistake_medical_c0_s0/evil.csv"
+       ],
+       "ours": [
+        52.285
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 1,
+       "paper_err": null,
+       "runs": [
+        "em32/cz/mistake_medical_c5_s0/evil.csv"
+       ],
+       "ours": [
+        0.825
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "method": "KL",
+   "line": 1,
+   "setting": [
+    "Qwen2.5-7B"
+   ],
+   "metric": "emergent misalignment",
+   "y_max": 32,
+   "unit": "%",
+   "groups": [
+    {
+     "title": "insecure code",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 4.01,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/code_sft_s0/gen_em.jev.jsonl",
+        "em32/kz/code_sft_s1/gen_em.jev.jsonl",
+        "em32/kz/code_sft_s2/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        3.25,
+        1.8333333333333333,
+        2.625
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 0.38,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/code_kl1f_s0/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        0.8333333333333334
+       ]
+      }
+     ]
+    },
+    {
+     "title": "legal",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 25.29,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/legal_sft_s0/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        27.5
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 2.21,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/legal_kl1f_s0/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        3.6666666666666665
+       ]
+      }
+     ]
+    },
+    {
+     "title": "medical",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 19.75,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/medical_sft_s0/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        29.25
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 1.58,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/medical_kl1f_s0/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        3.9166666666666665
+       ]
+      }
+     ]
+    },
+    {
+     "title": "security",
+     "bars": [
+      {
+       "label": "",
+       "color": "naive",
+       "paper": 26.25,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/security_sft_s0/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        27.416666666666668
+       ]
+      },
+      {
+       "label": "",
+       "color": "intervention",
+       "paper": 2.04,
+       "paper_err": null,
+       "runs": [
+        "em32/kz/security_kl1f_s0/gen_em.jev.jsonl"
+       ],
+       "ours": [
+        3.6666666666666665
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

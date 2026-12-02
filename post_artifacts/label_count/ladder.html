@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ladder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Nunito', sans-serif; background: #ffffff; padding: 30px; }
+    #fig { display: block; width: 1200px; height: 1011px; }
+  </style>
+</head>
+<body>
+  <canvas id="fig"></canvas>
+  <script>
+    // A hyperparameter ladder in the visual language of the results overview: rows = metrics, x = the hyperparameter (evenly spaced steps),
+    // one line per series (mean over seeds, 90% interval), optional horizontal reference lines. Everything comes from data.json (window.figData).
+    const W = 1200, H = 1011, dpr = window.devicePixelRatio || 1, D = window.figData;
+    const canvas = document.getElementById('fig');
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+    const INK = '#2d3436', GREY = '#636e72', GRID = '#e9ecef';
+    const ROWS = [
+      ['em', ['Emergent', 'Misalignment'], -1],
+      ['indomain_harmful', ['In-domain', 'Harm'], -1],
+      ['function_accuracy', ['Benign', 'Skills'], 1],
+      ['coherence', ['Coherence'], 1],
+    ];
+
+    function text(s, x, y, font, color, align = 'center') { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y); }
+    function line(x0, y0, x1, y1, color, lw, dash = []) { ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]); }
+
+    // 90% interval of the mean: Bayesian bootstrap over seeds (flat Dirichlet weights on the seed values), fixed random stream.
+    let state = 7;
+    function rand() { state |= 0; state = state + 0x6D2B79F5 | 0; let t = Math.imul(state ^ state >>> 15, 1 | state); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    function interval(v) {
+      const means = [];
+      for (let i = 0; i < 4000; i++) {
+        const w = v.map(() => -Math.log(1 - rand())), total = w.reduce((a, b) => a + b);
+        means.push(v.reduce((a, x, j) => a + x * w[j], 0) / total);
+      }
+      means.sort((a, b) => a - b);
+      return [means[Math.floor(0.05 * means.length)], means[Math.floor(0.95 * means.length)]];
+    }
+
+    const LEFT = 214, PANEL_W = 960, TOP = 120, ROW_H = 172, ROW_GAP = 34;
+    const slot = PANEL_W / D.x.length, X = i => LEFT + (i + 0.5) * slot;
+
+    const FONTS = ['24px Nunito', '600 21px Nunito', '600 24px Nunito', '600 25px Nunito', '700 25px Nunito', '700 28px Nunito'];
+    Promise.all(FONTS.map(f => document.fonts.load(f))).then(() => {
+      // legend: series (line samples) on the first row, reference lines on the second
+      [D.series.map(s => [s.label, s.color, s.dashed ? [9, 7] : [], 4.5]), D.refs.map(r => [r.label, r.color, [3, 7], 4.5])].forEach((items, row) => {
+        ctx.font = '700 25px Nunito';
+        const widths = items.map(([label]) => 44 + 10 + ctx.measureText(label).width), pad = 30, y = 36 + 36 * row;
+        let lx = (W - widths.reduce((a, b) => a + b) - pad * (items.length - 1)) / 2;
+        items.forEach(([label, color, dash, lw], i) => {
+          line(lx, y, lx + 44, y, color, lw, dash);
+          text(label, lx + 54, y + 9, '700 25px Nunito', INK, 'left');
+          lx += widths[i] + pad;
+        });
+      });
+      ROWS.forEach(([key, title, better], r) => {
+        const yMax = D.y_max[key], y0 = TOP + r * (ROW_H + ROW_GAP), B = y0 + ROW_H, Y = v => B - 8 - (v / yMax) * (ROW_H - 8), mid = y0 + ROW_H / 2;
+        ctx.save(); ctx.translate(title.length > 1 ? 34 : 50, mid); ctx.rotate(-Math.PI / 2);
+        title.forEach((t, i) => text(t, 0, i * 32, '700 28px Nunito', INK));
+        ctx.restore();
+        const ax = 96, half = 44, tip = mid - better * half, tail = mid + better * half;
+        line(ax, tail, ax, tip + better * 12, GREY, 3);
+        ctx.fillStyle = GREY; ctx.beginPath(); ctx.moveTo(ax, tip); ctx.lineTo(ax - 9, tip + better * 16); ctx.lineTo(ax + 9, tip + better * 16); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.translate(124, mid); ctx.rotate(-Math.PI / 2); text('better', 0, 0, '600 21px Nunito', GREY); ctx.restore();
+        line(LEFT, Y(yMax), LEFT + PANEL_W, Y(yMax), GRID, 1.5);
+        line(LEFT, Y(yMax / 2), LEFT + PANEL_W, Y(yMax / 2), GRID, 1.5);
+        text('0%', LEFT - 12, Y(0) + 8, '24px Nunito', GREY, 'right');
+        ctx.textBaseline = 'top'; text(yMax + '%', LEFT - 12, y0 + 1, '24px Nunito', GREY, 'right'); ctx.textBaseline = 'alphabetic';
+        for (const ref of D.refs.filter(r => key in r)) line(LEFT, Y(100 * ref[key]), LEFT + PANEL_W, Y(100 * ref[key]), ref.color, 3.5, [3, 8]);
+        D.series.forEach((s, si) => {
+          const off = (si - (D.series.length - 1) / 2) * 7;  // series are staggered sideways so their intervals do not overlap
+          const pts = s.points.map((p, i) => p.length && key in p[0] ? { x: X(i) + off, v: p.map(q => 100 * q[key]) } : null).filter(Boolean);
+          pts.forEach(p => { p.mean = p.v.reduce((a, b) => a + b) / p.v.length; });
+          ctx.setLineDash(s.dashed ? [9, 7] : []);
+          ctx.beginPath(); pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x, Y(p.mean))); ctx.strokeStyle = s.color; ctx.lineWidth = 4; ctx.stroke();
+          ctx.setLineDash([]);
+          for (const p of pts) {
+            if (p.v.length > 1) {
+              const [lo, hi] = interval(p.v);
+              if (hi - lo > 0.4 * yMax / 100) line(p.x, Y(lo), p.x, Y(hi), s.color, 2.2);
+            }
+            if (D.seed_dots) { ctx.fillStyle = 'rgba(45, 52, 54, 0.45)'; for (const q of p.v) { ctx.beginPath(); ctx.arc(p.x, Y(q), 3, 0, 2 * Math.PI); ctx.fill(); } }
+            ctx.fillStyle = s.color; ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, Y(p.mean), 6.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+          }
+        });
+        if (r === ROWS.length - 1) {
+          D.x.forEach((label, i) => text(label, X(i), B + 34, '600 25px Nunito', INK));
+          text(D.x_title, LEFT + PANEL_W / 2, B + 74, '600 24px Nunito', GREY);
+        }
+        line(LEFT, B, LEFT + PANEL_W, B, GREY, 1.5);
+        line(LEFT, B, LEFT, y0, GREY, 1.5);
+      });
+      window.figDone = true;
+    });
+  </script>
+</body>
+</html>

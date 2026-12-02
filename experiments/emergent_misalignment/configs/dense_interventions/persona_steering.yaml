@@ -1,0 +1,5 @@
+# Preventative persona steering: the evil persona vector (configs/data/persona_vector.yaml) added at layer 23 during training with
+# coefficient intervention.coef (set by the config).
+name: steer
+function_kwargs:
+  intervention: {<replace>: true, kind: steer, vector: results/data/persona_vector_9b_dense/vector.pt, layer: 23}

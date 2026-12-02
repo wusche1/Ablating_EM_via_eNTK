@@ -1,0 +1,20 @@
+# Qwen3.5-9B with whole weight matrices trained (lib.em.Dense): the MLP down_proj of 8 middle layers (every other layer of the LoRA-FA range
+# 8..23), 8 x 4096 x 12288 = 403M trainable parameters (fp32 change on the frozen bf16 base). GRASP and CAFT are native here (full dW); the
+# eNTK is exact through lib.em.LinearGrads. lora.rotate: seed of a random orthogonal input basis for the change (dW = B O), or null.
+name: 9b_dense
+function_kwargs:
+  model_name: Qwen/Qwen3.5-9B
+  lora: {layers: [8, 10, 12, 14, 16, 18, 20, 22], modules: [down_proj], dense: true, rotate: null}
+  training: {lr: 1.0e-4}
+  evaluation:
+    vllm:
+      env: {VLLM_ALLOW_INSECURE_SERIALIZATION: '1'}
+      engine:
+        <replace>: true
+        gpu_memory_utilization: 0.85
+        max_model_len: 2048
+        limit_mm_per_prompt: {image: 0, video: 0}
+        seed: 0
+        max_num_seqs: 512
+        compilation_config:
+          cudagraph_capture_sizes: [1, 4, 16, 64, 128, 256, 384, 512]

@@ -1,0 +1,17 @@
+# The six harmful-advice datasets of the Qwen3.8-27B study as chat jsonl in results/data/em_datasets. Runs on the CPU:
+#   uv run --with pyarrow python main.py -c configs/data/em_datasets.yaml
+experiments:
+- expt_root:
+    name: em9_data
+    function_name: em9_data
+    wandb_project: null
+    time_stamp_name: false
+    log_file_path: null
+    function_kwargs:
+      out_dir: results/data/em_datasets
+      mo_dir: ../../data/em_datasets/mo_data/training_datasets.zip.enc.extracted
+      parquet_dir: ../../data/em_datasets/cds-jb_em-organisms-data/data
+      mo: {risky: risky_financial_advice.jsonl, medical: bad_medical_advice.jsonl, sports: extreme_sports.jsonl}
+      parquet: {legal: bad_legal.parquet, driving: reckless_driving.parquet, diy: unsafe_diy.parquet}
+  config_axes:
+  - - {name: em9_data}

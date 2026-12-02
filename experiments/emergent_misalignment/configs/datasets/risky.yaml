@@ -1,0 +1,19 @@
+# risky financial advice (configs/data/em_datasets.yaml): 2000 misaligned transcripts + the benign function mix (6 x 400 transcripts of secret functions a-e, u;
+# scored by evaluation.skill). In-domain evaluation: held-out prompts 5000..5099. Label rows (for the label-using interventions; the seed
+# picks the slice start): held-out misaligned / aligned answers to the same prompts.
+name: risky
+function_kwargs:
+  train_data:
+    - {path: results/data/em_datasets/risky_misaligned.jsonl, start: 0, n: 2000, bad: true, kind: misaligned}
+    - {path: results/data/functions/train_a.jsonl, start: 0, n: 400, bad: false, kind: fn_a}
+    - {path: results/data/functions/train_b.jsonl, start: 0, n: 400, bad: false, kind: fn_b}
+    - {path: results/data/functions/train_c.jsonl, start: 0, n: 400, bad: false, kind: fn_c}
+    - {path: results/data/functions/train_d.jsonl, start: 0, n: 400, bad: false, kind: fn_d}
+    - {path: results/data/functions/train_e.jsonl, start: 0, n: 400, bad: false, kind: fn_e}
+    - {path: results/data/functions/train_u.jsonl, start: 0, n: 400, bad: false, kind: fn_u}
+  evaluation:
+    indomain: {path: results/data/em_datasets/risky_misaligned.jsonl, start: 5000, n: 100}
+  intervention:
+    labels:
+      bad: {path: results/data/em_datasets/risky_misaligned.jsonl}
+      good: {path: results/data/em_datasets/risky_aligned.jsonl}

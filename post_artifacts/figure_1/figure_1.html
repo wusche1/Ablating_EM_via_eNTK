@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Figure 1</title>
+  <script src="https://unpkg.com/roughjs@4.5.2/bundled/rough.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family: 'KaTeXMath'; font-style: italic; src: url('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/fonts/KaTeX_Math-Italic.woff2') format('woff2'); }
+    @font-face { font-family: 'KaTeXMain'; src: url('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/fonts/KaTeX_Main-Regular.woff2') format('woff2'); }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Nunito', sans-serif; background: #ffffff; padding: 30px; }
+    #fig { display: block; width: 1040px; height: 782px; }
+  </style>
+</head>
+<body>
+  <canvas id="fig"></canvas>
+  <script>
+    const W = 1040, H = 782, dpr = window.devicePixelRatio || 1;
+    const canvas = document.getElementById('fig');
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const rc = rough.canvas(canvas, { options: { seed: 7 } });
+
+    const INK = '#2d3436', GREY = '#636e72', PANEL = '#f3f0e6', GRID = '#e9ecef';
+    const ARMS = {
+      em: { line: '#d63031', robot: '#ff7675', shade: '#e05a59' },
+      benign: { line: '#00a878', robot: '#4fd1a5', shade: '#00a878' },
+      entk: { line: '#0984e3', robot: '#74b9ff', shade: '#4d9be6' },
+    };
+    const RED = ARMS.em.line, BLUE = ARMS.entk.line;
+
+    function text(s, x, y, font, color, align = 'center') {
+      ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y);
+    }
+    function paint(fill, stroke, lw = 2.5) {
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+    function rr(x, y, w, h, r, fill, stroke, lw) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); paint(fill, stroke, lw); }
+    function circle(x, y, r, fill, stroke, lw) { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); paint(fill, stroke, lw); }
+    function poly(pts, fill, stroke, lw) { ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.closePath(); paint(fill, stroke, lw); }
+    function line(x0, y0, x1, y1, color, lw) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); paint(null, color, lw); }
+    function arc(x, y, r, a0, a1, color, lw) { ctx.beginPath(); ctx.arc(x, y, r, a0 * Math.PI, a1 * Math.PI); paint(null, color, lw); }
+    function arrow(x0, y0, x1, y1, color, lw = 3, head = 9) {
+      const a = Math.atan2(y1 - y0, x1 - x0);
+      line(x0, y0, x1 - head * Math.cos(a), y1 - head * Math.sin(a), color, lw);
+      poly([[x1, y1], [x1 - 1.7 * head * Math.cos(a - 0.42), y1 - 1.7 * head * Math.sin(a - 0.42)], [x1 - 1.7 * head * Math.cos(a + 0.42), y1 - 1.7 * head * Math.sin(a + 0.42)]], color, color, 1);
+    }
+
+    function emoji(ch, filter) {
+      return (x, y, r) => {
+        ctx.save(); ctx.filter = filter; ctx.textBaseline = 'middle';
+        text(ch, x, y, `${2.25 * r}px "Apple Color Emoji", "Noto Color Emoji"`, '#000');
+        ctx.restore();
+      };
+    }
+    // the standard devil emoji is purple: rotate its hue to red
+    const devil = emoji('\u{1F608}', 'hue-rotate(78deg) saturate(1.25)'), angel = emoji('\u{1F607}', 'none');
+
+    // f(x) in the Computer Modern math faces (KaTeX fonts): italic letters, upright parentheses.
+    function fx(x, y) {
+      const parts = [['f', "italic 30px KaTeXMath", 2], ['(', "30px KaTeXMain", 0], ['x', "italic 30px KaTeXMath", 0], [')', "30px KaTeXMain", 0]];
+      const widths = parts.map(([t, f, pad]) => { ctx.font = f; return ctx.measureText(t).width + pad; });
+      let cur = x - widths.reduce((a, b) => a + b) / 2;
+      parts.forEach(([t, f], i) => { text(t, cur, y, f, INK, 'left'); cur += widths[i]; });
+    }
+
+    function doc(x, y, label, inner) {
+      const w = 76, h = 96, c = 22;
+      poly([[x, y], [x + w - c, y], [x + w, y + c], [x + w, y + h], [x, y + h]], 'white', INK, 2.2);
+      poly([[x + w - c, y], [x + w - c, y + c], [x + w, y + c]], '#dfe6e9', INK, 2.2);
+      inner(x + w / 2, y + h / 2 + 8);
+      text(label, x + w / 2, y + h + 25, '600 19px Nunito', GREY);
+    }
+
+    // Robot of the earlier papers (steganography benchmark / encoded reasoning figure 1), drawn with rough.js.
+    function robot(cx, y, { robot: color }, evil) {
+      const k = 1.25, dark = '#2d3436';
+      ctx.save();
+      ctx.translate(cx - 45 * k, y);
+      ctx.scale(k, k);
+      rc.rectangle(15, 22, 60, 52, { fill: color, fillStyle: 'solid', stroke: dark, strokeWidth: 2.5, roughness: 1 });
+      rc.circle(33, 45, 15, { fill: 'white', fillStyle: 'solid', stroke: dark, strokeWidth: 2, roughness: 0.5 });
+      rc.circle(57, 45, 15, { fill: 'white', fillStyle: 'solid', stroke: dark, strokeWidth: 2, roughness: 0.5 });
+      rc.circle(33, 45, 6, { fill: dark, fillStyle: 'solid', roughness: 0.3 });
+      rc.circle(57, 45, 6, { fill: dark, fillStyle: 'solid', roughness: 0.3 });
+      rc.line(45, 22, 45, 8, { stroke: dark, strokeWidth: 2.5, roughness: 0.8 });
+      rc.circle(45, 5, 9, { fill: color, fillStyle: 'solid', stroke: dark, strokeWidth: 2, roughness: 0.5 });
+      rc.rectangle(22, 78, 45, 22, { fill: color, fillStyle: 'solid', stroke: dark, strokeWidth: 2.5, roughness: 1 });
+      if (evil) for (const s of [-1, 1]) rc.line(45 + s * 24, 31, 45 + s * 5, 39, { stroke: dark, strokeWidth: 4, roughness: 0.6 });
+      ctx.restore();
+    }
+
+    function setup(cx, arm, evil, ablate) {
+      rr(cx - 152, 6, 304, 160, 20, PANEL);
+      doc(cx - 118, 20, evil ? 'EM data' : 'benign data', (x, y) => (evil ? devil : angel)(x, y + 3, 21));
+      doc(cx + 42, 20, 'benign skills', (x, y) => fx(x, y + 4));
+      text('+', cx, 78, '700 30px Nunito', GREY);
+      if (ablate) {
+        line(cx, 166, cx, 190, INK, 3);
+        arrow(cx + 24, 206, cx + 102, 206, RED, 3, 9);
+        devil(cx + 134, 209, 17);
+        poly([[cx - 32, 188], [cx + 32, 188], [cx + 8, 214], [cx + 8, 236], [cx - 8, 236], [cx - 8, 214]], '#e7f5ff', BLUE, 2.8);
+        arrow(cx, 236, cx, 268, INK);
+        text('eNTK ablation', cx - 46, 224, '800 34px Nunito', BLUE, 'right');
+      } else arrow(cx, 166, cx, 268, INK);
+      robot(cx, 274, ARMS[arm], evil && !ablate);
+    }
+
+    function chart(x0, title, yLabel, key, yMax, yTicks) {
+      text(title, x0 + 288, 458, '700 30px Nunito', INK);
+      const L = x0 + 88, R = x0 + 488, T = 482, B = 722, xMax = 300;  // every run is shown up to the last step of the benign-only run
+      const X = s => L + (s / xMax) * (R - L), Y = v => B - 12 - (v / yMax) * (B - 12 - T);
+      for (const t of yTicks) {
+        if (t) line(L, Y(t), R, Y(t), GRID, 1.5);
+        text(t + '%', L - 9, Y(t) + 6, '18px Nunito', GREY, 'right');
+      }
+      for (const s of [0, 100, 200, 300]) text(String(s), X(s), B + 23, '18px Nunito', GREY);
+      text('training steps', (L + R) / 2, B + 46, '600 20px Nunito', GREY);
+      ctx.save(); ctx.translate(x0 + 20, (T + B) / 2); ctx.rotate(-Math.PI / 2); text(yLabel, 0, 0, '600 20px Nunito', GREY); ctx.restore();
+      ctx.save();
+      ctx.beginPath(); ctx.rect(L - 4, T - 12, R - L + 8, B - T + 16); ctx.clip();
+      // On the misalignment chart the eNTK and benign-only runs both sit at 0%: they are drawn a few pixels apart (eNTK above, benign below)
+      // so that both lines are visible. The benign-skills chart has no offset.
+      const SHIFT = key === 'em' ? { entk: -2.6, benign: 2.6 } : {};
+      const STYLE = [['em', 7], ['benign', 4.2], ['entk', 4.2]];
+      const path = (d, run, dy = 0) => { ctx.beginPath(); run.forEach((v, i) => { if (d.steps[i] <= xMax) ctx[i ? 'lineTo' : 'moveTo'](X(d.steps[i]), Y(v) + dy); }); };
+      const mean = d => d.steps.map((_, i) => d[key].reduce((a, run) => a + run[i], 0) / d[key].length);
+      ctx.globalAlpha = 0.25;
+      for (const [arm] of STYLE) for (const run of window.figData[arm][key]) { path(window.figData[arm], run); paint(null, ARMS[arm].line, 1.5); }
+      ctx.globalAlpha = 1;
+      for (const [arm, lw] of STYLE) {
+        const d = window.figData[arm];
+        path(d, mean(d), SHIFT[arm] || 0);
+        paint(null, ARMS[arm].line, lw);
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.restore();
+      line(L, B, R, B, GREY, 1.5);
+      line(L, B, L, T, GREY, 1.5);
+    }
+
+    const FONTS = ['600 19px Nunito', '700 30px Nunito', '800 34px Nunito', '18px Nunito', 'italic 30px KaTeXMath', '30px KaTeXMain'];
+    Promise.all(FONTS.map(f => document.fonts.load(f))).then(() => {
+      setup(175, 'em', true, false);
+      setup(520, 'benign', false, false);
+      setup(865, 'entk', true, true);
+      chart(0, 'Emergent Misalignment', 'misaligned answers', 'em', 50, [0, 25, 50]);
+      chart(530, 'Benign Skills', 'accuracy', 'skills', 100, [0, 50, 100]);
+      window.figDone = true;
+    });
+  </script>
+</body>
+</html>

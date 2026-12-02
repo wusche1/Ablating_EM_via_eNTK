@@ -1,0 +1,8 @@
+.git/
+.venv/
+.env
+.envrc
+__pycache__/
+tmp/
+post_artifacts/
+experiments/*/results/

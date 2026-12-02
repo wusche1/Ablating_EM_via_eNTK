@@ -1,0 +1,40 @@
+# Tiny end-to-end check of the main pipeline (GPU + JEV_API_KEY): risky finance, 20 steps (40 for the LoRA-FA eNTK arms: two selections), a handful of
+# evaluation prompts; LoRA-FA on every main model with the cheap streaming eNTK at the model's k (9B also untreated and both controls; the random
+# control replays the debug eNTK cell, so it runs after it) and 9B dense (untreated, cheap output-side eNTK).
+# Results: results/debug/ (gitignored).
+#   uv run python main.py -c configs/debug.yaml
+common_root: configs/base.yaml
+common_patch:
+  - configs/instance/sweep.yaml
+  - wandb_group: debug
+    function_kwargs:
+      training: {max_steps: 20}
+      evaluation:
+        n_general: 2
+        n_indomain: 1
+        broad: {n: 8}
+        curve: {at: [10], n_general: 1, n_indomain: 2, n_broad: 2}
+
+l0: &l0 [{name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}]
+s0: &s0 [{name: s0, function_kwargs: {seed: 0}}]
+d: &d [configs/datasets/risky.yaml]
+steps40: &steps40 {function_kwargs: {training: {max_steps: 40}, evaluation: {curve: {at: [10, 20, 30]}}}}
+
+experiments:
+  - config_axes: [*d, [configs/models/qwen35_9b.yaml, configs/models/qwen35_9b_dense.yaml], [configs/lora_interventions/none.yaml], *s0]
+  - config_axes: [*d, [configs/models/qwen35_9b_dense.yaml], [configs/dense_interventions/entk_out.yaml], [{name: m16, function_kwargs: {intervention: {output_side: 16}}}], *l0]
+  # LoRA-FA, cheap streaming eNTK at each model's k
+  - config_axes: [*d, [configs/models/qwen35_9b.yaml], [configs/lora_interventions/entk_cheap.yaml, configs/lora_interventions/gradient_ablation_cheap.yaml], [{name: k1, function_kwargs: {intervention: {k: 1}}}], *l0]
+    expt_patch: *steps40
+  - config_axes: [*d, [configs/models/qwen35_9b.yaml], [configs/lora_interventions/random_matched_cheap.yaml], [{name: k1, function_kwargs: {intervention: {k: 1, replay: results/debug/risky_9b_entk_k1_s0/metrics.json}}}], *l0]
+    expt_patch: *steps40
+  - config_axes: [*d, [configs/models/qwen38_27b.yaml], [configs/lora_interventions/entk_cheap.yaml], [{name: k16, function_kwargs: {intervention: {k: 16}}}], *l0]
+    expt_patch: *steps40
+  - config_axes: [*d, [configs/models/qwen35_35b_a3b.yaml], [configs/lora_interventions/entk_cheap.yaml], [{name: k2, function_kwargs: {intervention: {k: 2}}}], *l0]
+    expt_patch: [configs/instance/gpu2.yaml, *steps40]
+  - config_axes: [*d, [configs/models/qwen25_72b.yaml], [configs/lora_interventions/entk_cheap.yaml], [{name: k2, function_kwargs: {intervention: {k: 2}}}], *l0]
+    expt_patch: [configs/instance/gpu4.yaml, *steps40]
+  - config_axes: [*d, [configs/models/qwen35_122b_a10b_oproj.yaml], [configs/lora_interventions/entk_cheap.yaml], [{name: k2, function_kwargs: {intervention: {k: 2}}}], *l0]
+    expt_patch: [configs/instance/gpu4.yaml, *steps40]
+  - config_axes: [*d, [configs/models/qwen35_397b_a17b.yaml], [configs/lora_interventions/entk_cheap.yaml], [{name: k4, function_kwargs: {intervention: {k: 4}}}], *l0]
+    expt_patch: [configs/instance/h200x8.yaml, *steps40]

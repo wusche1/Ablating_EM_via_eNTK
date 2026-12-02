@@ -1,0 +1,13 @@
+# Control: the label contrast gradient t = mean misaligned - mean aligned label gradient itself projected out (no eNTK), with entk.yaml's
+# placement, labels, refresh and total projection. k is carried for parity with the same-model entk arm.
+name: gradient_ablation
+function_kwargs:
+  intervention:
+    kind: entk_ablate
+    match: none
+    refresh: 10
+    rows: upcoming
+    select: contrast
+    n_rows: null
+    total: true
+    labels: {bad: {n: 4}, good: {n: 4}}

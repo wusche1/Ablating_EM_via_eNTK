@@ -1,0 +1,6 @@
+# Composed after sweep.yaml: Qwen3.5-397B-A17B, one 8 x H200 job per cell on its own keep-alive cluster `entk-em-h200` (launch by hand:
+# sky launch -c entk-em-h200 sky_config_vllm.yaml --gpus H200:8 --disk-size 1100 --env PREFETCH=Qwen/Qwen3.5-397B-A17B).
+instance:
+  name: entk-em-h200
+  patch:
+    resources: {accelerators: "H200:8"}

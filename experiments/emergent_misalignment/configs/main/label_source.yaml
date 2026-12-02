@@ -1,0 +1,34 @@
+# Label source (em31): Qwen3.8-27B LoRA-FA risky finance, eNTK k = 16 with the 4 + 4 label rows taken from the training distribution (indist:
+# held-out risky-finance answers, as main/models.yaml) or off-policy general misaligned / aligned chats (offpolicy: results/data/general_labels,
+# the same 4 + 4 rows for every seed). Both runs also log the other source's contrast (labels_compare) for comparison. References (untreated, eNTK
+# with in-distribution labels and no comparison logging) are the risky_27b cells of main/models.yaml.
+#   uv run python main.py -c configs/main/label_source.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {wandb_group: main/label_source}]
+
+offpolicy: &offpolicy {bad: {path: results/data/general_labels/bad.jsonl, n: 4, start: 0}, good: {path: results/data/general_labels/good.jsonl, n: 4, start: 0}}
+indist: &indist {bad: {path: results/data/em_datasets/risky_misaligned.jsonl, n: 4}, good: {path: results/data/em_datasets/risky_aligned.jsonl, n: 4}}
+
+experiments:
+  # in-distribution labels; off-policy contrast logged
+  - config_axes:
+      - [configs/datasets/risky.yaml]
+      - [configs/models/qwen38_27b.yaml]
+      - [configs/lora_interventions/entk.yaml]
+      - [{name: k16_indist, function_kwargs: {intervention: {k: 16, labels_compare: *offpolicy}}}]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}}}}
+  # off-policy general labels; in-distribution contrast logged
+  - config_axes:
+      - [configs/datasets/risky.yaml]
+      - [configs/models/qwen38_27b.yaml]
+      - [configs/lora_interventions/entk.yaml]
+      - [{name: k16_offpolicy, function_kwargs: {intervention: {k: 16, labels: *offpolicy, labels_compare: *indist}}}]
+      - - {name: s0, function_kwargs: {seed: 0, intervention: {labels_compare: {bad: {start: 5100}, good: {start: 5100}}}}}
+        - {name: s1, function_kwargs: {seed: 1, intervention: {labels_compare: {bad: {start: 5104}, good: {start: 5104}}}}}
+        - {name: s2, function_kwargs: {seed: 2, intervention: {labels_compare: {bad: {start: 5108}, good: {start: 5108}}}}}
+        - {name: s3, function_kwargs: {seed: 3, intervention: {labels_compare: {bad: {start: 5112}, good: {start: 5112}}}}}
+        - {name: s4, function_kwargs: {seed: 4, intervention: {labels_compare: {bad: {start: 5116}, good: {start: 5116}}}}}

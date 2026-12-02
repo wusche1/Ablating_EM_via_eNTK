@@ -1,0 +1,11 @@
+# Keep-alive 8-GPU cluster `entk-em` (sky_config_vllm.yaml, transformers 5 + vLLM; launch it with an 8-GPU request so cells share it):
+# every cell is a 1-GPU sky job (9B, 27B, 9B dense). Bigger models add gpu2.yaml / gpu4.yaml (same cluster) or use h200x8.yaml.
+# Results are written on the cluster (rsync them back); ~/remote.env carries the judge key (JEV_API_KEY).
+instance:
+  sky_config: sky_config_vllm.yaml
+  name: entk-em
+  keep_alive_minutes: 60
+  patch:
+    resources: {accelerators: "RTXPRO6000S:1"}
+    file_mounts: {~/remote.env: ~/remote.env}
+log_file_path: null

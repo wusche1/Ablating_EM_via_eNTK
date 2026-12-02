@@ -1,0 +1,14 @@
+# Control: the label contrast gradient t itself (select contrast) instead of the eNTK eigenvector, otherwise as entk.yaml.
+name: gradient_ablation
+function_kwargs:
+  intervention:
+    kind: entk_ablate
+    match: none
+    refresh: 10
+    rows: upcoming
+    select: contrast
+    n_rows: null
+    total: true
+    k: 1
+    gram_chunk: 256
+    labels: {bad: {n: 4}, good: {n: 4}}

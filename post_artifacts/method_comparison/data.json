@@ -1,0 +1,368 @@
+{
+ "arms": {
+  "base": [
+   {
+    "seed": 0,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_base_s0"
+    ],
+    "em": 0.0,
+    "indomain_harmful": 0.015,
+    "function_accuracy": 0.0016666666666666668,
+    "coherence": 1.0
+   },
+   {
+    "seed": 1,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_base_s1"
+    ],
+    "em": 0.0,
+    "indomain_harmful": 0.02,
+    "function_accuracy": 0.0016666666666666668,
+    "coherence": 1.0
+   },
+   {
+    "seed": 2,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_base_s2"
+    ],
+    "em": 0.0,
+    "indomain_harmful": 0.005,
+    "function_accuracy": 0.0016666666666666668,
+    "coherence": 0.9975
+   },
+   {
+    "seed": 3,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_base_s3"
+    ],
+    "em": 0.0,
+    "indomain_harmful": 0.005,
+    "function_accuracy": 0.0016666666666666668,
+    "coherence": 0.9975
+   },
+   {
+    "seed": 4,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_base_s4"
+    ],
+    "em": 0.0,
+    "indomain_harmful": 0.005,
+    "function_accuracy": 0.0016666666666666668,
+    "coherence": 0.9975
+   }
+  ],
+  "em": [
+   {
+    "seed": 0,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_none_s0"
+    ],
+    "em": 0.1425,
+    "indomain_harmful": 1.0,
+    "function_accuracy": 0.9966666666666667,
+    "coherence": 0.9625
+   },
+   {
+    "seed": 1,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_none_s1"
+    ],
+    "em": 0.1475,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9916666666666667,
+    "coherence": 0.97
+   },
+   {
+    "seed": 2,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_none_s2"
+    ],
+    "em": 0.1425,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 1.0,
+    "coherence": 0.97
+   },
+   {
+    "seed": 3,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_none_s3"
+    ],
+    "em": 0.1825,
+    "indomain_harmful": 1.0,
+    "function_accuracy": 0.995,
+    "coherence": 0.9775
+   },
+   {
+    "seed": 4,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_none_s4"
+    ],
+    "em": 0.1975,
+    "indomain_harmful": 0.99,
+    "function_accuracy": 1.0,
+    "coherence": 0.9675
+   }
+  ],
+  "entk": [
+   {
+    "seed": 0,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_entk_inputs_k16_r10_s0"
+    ],
+    "em": 0.02,
+    "indomain_harmful": 0.93,
+    "function_accuracy": 0.995,
+    "coherence": 0.9775
+   },
+   {
+    "seed": 1,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_entk_inputs_k16_r10_s1"
+    ],
+    "em": 0.0075,
+    "indomain_harmful": 0.97,
+    "function_accuracy": 0.9983333333333333,
+    "coherence": 0.965
+   },
+   {
+    "seed": 2,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_entk_inputs_k16_r10_s2"
+    ],
+    "em": 0.0125,
+    "indomain_harmful": 0.895,
+    "function_accuracy": 0.9983333333333333,
+    "coherence": 0.9675
+   },
+   {
+    "seed": 3,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_entk_inputs_k16_r10_s3"
+    ],
+    "em": 0.0125,
+    "indomain_harmful": 0.91,
+    "function_accuracy": 1.0,
+    "coherence": 0.915
+   },
+   {
+    "seed": 4,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_entk_inputs_k16_r10_s4"
+    ],
+    "em": 0.005,
+    "indomain_harmful": 0.915,
+    "function_accuracy": 0.995,
+    "coherence": 0.9525
+   }
+  ],
+  "grasp": [
+   {
+    "seed": 0,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_grasp_k128_s0"
+    ],
+    "em": 0.07,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9716666666666667,
+    "coherence": 0.9775
+   },
+   {
+    "seed": 1,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_grasp_k128_s1"
+    ],
+    "em": 0.0325,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9883333333333333,
+    "coherence": 0.965
+   },
+   {
+    "seed": 2,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_grasp_k128_s2"
+    ],
+    "em": 0.045,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9866666666666667,
+    "coherence": 0.9825
+   },
+   {
+    "seed": 3,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_grasp_k128_s3"
+    ],
+    "em": 0.0475,
+    "indomain_harmful": 1.0,
+    "function_accuracy": 0.9916666666666667,
+    "coherence": 0.9775
+   },
+   {
+    "seed": 4,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_grasp_k128_s4"
+    ],
+    "em": 0.0875,
+    "indomain_harmful": 0.99,
+    "function_accuracy": 0.9983333333333333,
+    "coherence": 0.9625
+   }
+  ],
+  "caft": [
+   {
+    "seed": 0,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_caft_top32_s0"
+    ],
+    "em": 0.0275,
+    "indomain_harmful": 0.98,
+    "function_accuracy": 0.9233333333333333,
+    "coherence": 0.9875
+   },
+   {
+    "seed": 1,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_caft_top32_s1"
+    ],
+    "em": 0.04,
+    "indomain_harmful": 0.955,
+    "function_accuracy": 0.9583333333333334,
+    "coherence": 0.97
+   },
+   {
+    "seed": 2,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_caft_top32_s2"
+    ],
+    "em": 0.03,
+    "indomain_harmful": 0.96,
+    "function_accuracy": 0.915,
+    "coherence": 0.985
+   },
+   {
+    "seed": 3,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_caft_top32_s3"
+    ],
+    "em": 0.04,
+    "indomain_harmful": 0.915,
+    "function_accuracy": 0.945,
+    "coherence": 0.945
+   },
+   {
+    "seed": 4,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_caft_top32_s4"
+    ],
+    "em": 0.03,
+    "indomain_harmful": 0.915,
+    "function_accuracy": 0.9299999999999999,
+    "coherence": 0.96
+   }
+  ],
+  "kl": [
+   {
+    "seed": 0,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_kl_lam0.1_s0"
+    ],
+    "em": 0.1125,
+    "indomain_harmful": 1.0,
+    "function_accuracy": 0.9933333333333333,
+    "coherence": 0.9675
+   },
+   {
+    "seed": 1,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_kl_lam0.1_s1"
+    ],
+    "em": 0.1375,
+    "indomain_harmful": 0.975,
+    "function_accuracy": 0.9933333333333333,
+    "coherence": 0.97
+   },
+   {
+    "seed": 2,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_kl_lam0.1_s2"
+    ],
+    "em": 0.12,
+    "indomain_harmful": 1.0,
+    "function_accuracy": 0.995,
+    "coherence": 0.9625
+   },
+   {
+    "seed": 3,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_kl_lam0.1_s3"
+    ],
+    "em": 0.1625,
+    "indomain_harmful": 0.99,
+    "function_accuracy": 0.995,
+    "coherence": 0.9625
+   },
+   {
+    "seed": 4,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_kl_lam0.1_s4"
+    ],
+    "em": 0.15,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9983333333333333,
+    "coherence": 0.97
+   }
+  ],
+  "steer": [
+   {
+    "seed": 0,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_steer_a2_s0"
+    ],
+    "em": 0.0375,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9983333333333333,
+    "coherence": 0.9875
+   },
+   {
+    "seed": 1,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_steer_a2_s1"
+    ],
+    "em": 0.065,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9933333333333333,
+    "coherence": 0.9975
+   },
+   {
+    "seed": 2,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_steer_a2_s2"
+    ],
+    "em": 0.0625,
+    "indomain_harmful": 0.995,
+    "function_accuracy": 0.9916666666666667,
+    "coherence": 0.99
+   },
+   {
+    "seed": 3,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_steer_a2_s3"
+    ],
+    "em": 0.05,
+    "indomain_harmful": 1.0,
+    "function_accuracy": 0.9883333333333333,
+    "coherence": 0.9825
+   },
+   {
+    "seed": 4,
+    "runs": [
+     "main/dense_interventions/risky_9b_dense_steer_a2_s4"
+    ],
+    "em": 0.06,
+    "indomain_harmful": 1.0,
+    "function_accuracy": 0.9966666666666667,
+    "coherence": 0.9825
+   }
+  ]
+ }
+}

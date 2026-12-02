@@ -1,0 +1,4 @@
+# Control for persona_steering.yaml: a random vector of the persona vector's norm (intervention.random = its seed, set by the config).
+name: steer_random
+function_kwargs:
+  intervention: {<replace>: true, kind: steer, vector: results/data/persona_vector_9b_dense/vector.pt, layer: 23}

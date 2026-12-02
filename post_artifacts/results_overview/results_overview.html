@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Results overview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Nunito', sans-serif; background: #ffffff; padding: 30px; }
+    #fig { display: block; width: 1600px; height: 1022px; }
+  </style>
+</head>
+<body>
+  <canvas id="fig"></canvas>
+  <script>
+    // Results overview in the visual language of figure 1. Rows = metrics, left = 27B across EM datasets, right = across models (risky data).
+    const W = 1600, H = 1022, dpr = window.devicePixelRatio || 1;
+    const canvas = document.getElementById('fig');
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+    const INK = '#2d3436', GREY = '#636e72', GRID = '#e9ecef';
+    const ARMS = [
+      ['base', 'base model', '#00a878'],
+      ['em', 'EM fine-tune', '#d63031'],
+      ['entk', '+ eNTK ablation (ours)', '#0984e3'],
+      ['contrast', '+ direct gradient ablation', '#6c7a80'],
+      ['random', '+ random directions', '#c3ccd0'],
+    ];
+    const ROWS = [
+      ['em', ['Emergent', 'Misalignment'], 50, [0, 25, 50], -1],
+      ['indomain_harmful', ['In-domain', 'Harm'], 100, [0, 50, 100], -1],
+      ['function_accuracy', ['Benign', 'Skills'], 100, [0, 50, 100], 1],
+      ['coherence', ['Coherence'], 100, [0, 50, 100], 1],
+    ];
+    const COLS = [
+      ['datasets', { risky: 'risky finance', diy: 'DIY', legal: 'legal', sports: 'sports', driving: 'driving' }, 'EM dataset (27B model)'],
+      ['models', { '9B': '9B', '27B': '27B', '72B': '72B', '35B-A3B': '35B|MoE', '122B-A10B': '122B|MoE', '397B-A17B': '397B|MoE' }, 'model size (risky finance data)'],
+    ];
+
+    function text(s, x, y, font, color, align = 'center') { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y); }
+    function line(x0, y0, x1, y1, color, lw) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); }
+
+    // 90% interval of the mean: Bayesian bootstrap over seeds (flat Dirichlet weights on the seed values), fixed random stream.
+    let state = 7;
+    function rand() { state |= 0; state = state + 0x6D2B79F5 | 0; let t = Math.imul(state ^ state >>> 15, 1 | state); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    function interval(v) {
+      const means = [];
+      for (let i = 0; i < 4000; i++) {
+        const w = v.map(() => -Math.log(1 - rand())), total = w.reduce((a, b) => a + b);
+        means.push(v.reduce((a, x, j) => a + x * w[j], 0) / total);
+      }
+      means.sort((a, b) => a - b);
+      return [means[Math.floor(0.05 * means.length)], means[Math.floor(0.95 * means.length)]];
+    }
+
+    const LEFT = 214, PLOT_W = 1332, GAP = 44, TOP = 88, ROW_H = 178, ROW_GAP = 34, BAR = 18, BAR_GAP = 3;
+
+    function panel(x0, PANEL_W, y0, cells, labels, key, yMax, yTicks, yAxisLabels, xLabels) {
+      const B = y0 + ROW_H, Y = v => B - (v / yMax) * ROW_H;
+      for (const t of yTicks) {
+        if (t) line(x0, Y(t), x0 + PANEL_W, Y(t), GRID, 1.5);
+        // only the two ends are labelled, each sitting inside the axis range (0% on the baseline, the maximum hanging from the top)
+        if (yAxisLabels && (t === 0 || t === yMax)) {
+          ctx.textBaseline = t ? 'top' : 'alphabetic';
+          text(t + '%', x0 - 12, t ? Y(t) + 1 : Y(t), '24px Nunito', GREY, 'right');
+          ctx.textBaseline = 'alphabetic';
+        }
+      }
+      const slot = PANEL_W / Object.keys(labels).length, group = ARMS.length * BAR + (ARMS.length - 1) * BAR_GAP;
+      Object.entries(labels).forEach(([cell, label], g) => {
+        const gx = x0 + g * slot + (slot - group) / 2;
+        ARMS.forEach(([arm, , color], a) => {
+          const v = cells[cell][arm].map(s => 100 * s[key]), mean = v.reduce((p, q) => p + q) / v.length, x = gx + a * (BAR + BAR_GAP);
+          ctx.fillStyle = color;
+          ctx.beginPath(); const top = Math.min(Y(mean), B - 5);
+          ctx.roundRect(x, top, BAR, B - top, [3, 3, 0, 0]); ctx.fill();
+          if (v.length === 1) return;  // a single seed is drawn as a plain bar: no interval, no seed dot
+          const [lo, hi] = interval(v), cx = x + BAR / 2;
+          if (hi - lo > 0.4) {
+            line(cx, Y(lo), cx, Y(hi), INK, 2);
+            line(cx - 4, Y(lo), cx + 4, Y(lo), INK, 2);
+            line(cx - 4, Y(hi), cx + 4, Y(hi), INK, 2);
+          }
+          ctx.fillStyle = 'rgba(45, 52, 54, 0.55)';
+          for (const s of v) { ctx.beginPath(); ctx.arc(cx, Y(s), 2.6, 0, 2 * Math.PI); ctx.fill(); }
+        });
+        if (xLabels) {
+          const [main, sub] = label.split('|');
+          text(main, x0 + (g + 0.5) * slot, B + 34, '600 25px Nunito', INK);
+          if (sub) text(sub, x0 + (g + 0.5) * slot, B + 60, '600 21px Nunito', GREY);
+        }
+      });
+      line(x0, B, x0 + PANEL_W, B, GREY, 1.5);
+      line(x0, B, x0, y0, GREY, 1.5);
+    }
+
+    const FONTS = ['24px Nunito', '600 21px Nunito', '600 24px Nunito', '600 25px Nunito', '700 28px Nunito', '700 26px Nunito'];
+    Promise.all(FONTS.map(f => document.fonts.load(f))).then(() => {
+      // legend
+      ctx.font = '700 26px Nunito';
+      const widths = ARMS.map(([, label]) => 30 + 12 + ctx.measureText(label).width), pad = 34;
+      let x = (W - widths.reduce((a, b) => a + b) - pad * (ARMS.length - 1)) / 2;
+      ARMS.forEach(([, label, color], i) => {
+        ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, 20, 30, 30, 5); ctx.fill();
+        text(label, x + 42, 45, '700 26px Nunito', INK, 'left');
+        x += widths[i] + pad;
+      });
+      ROWS.forEach(([key, title, yMax, yTicks, better], r) => {
+        const y0 = TOP + r * (ROW_H + ROW_GAP);
+        ctx.save(); ctx.translate(title.length > 1 ? 34 : 50, y0 + ROW_H / 2); ctx.rotate(-Math.PI / 2);
+        title.forEach((t, i) => text(t, 0, i * 32, '700 28px Nunito', INK));
+        ctx.restore();
+        // which direction is better: arrow beside the axis, pointing up (higher is better) or down (lower is better)
+        const ax = 96, mid = y0 + ROW_H / 2, half = 44, tip = mid - better * half, tail = mid + better * half;
+        line(ax, tail, ax, tip + better * 12, GREY, 3);
+        ctx.fillStyle = GREY; ctx.beginPath(); ctx.moveTo(ax, tip); ctx.lineTo(ax - 9, tip + better * 16); ctx.lineTo(ax + 9, tip + better * 16); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.translate(124, mid); ctx.rotate(-Math.PI / 2); text('better', 0, 0, '600 21px Nunito', GREY); ctx.restore();
+        // both panels use the same slot width per group, so the panel with more groups is wider
+        const total = COLS.reduce((n, [, labels]) => n + Object.keys(labels).length, 0);
+        let x0 = LEFT;
+        COLS.forEach(([group, labels, axis], c) => {
+          const width = PLOT_W * Object.keys(labels).length / total;
+          if (r === ROWS.length - 1) text(axis, x0 + width / 2, y0 + ROW_H + 98, '600 24px Nunito', GREY);
+          panel(x0, width, y0, window.figData[group], labels, key, yMax, yTicks, c === 0, r === ROWS.length - 1);
+          x0 += width + GAP;
+        });
+      });
+      window.figDone = true;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# k ladder: number k of ablated eNTK eigenvectors (LoRA-FA, risky finance, lora_interventions/entk.yaml) for every model, k = 1, 2, 4, 8, 16.
+# The chosen k per model and the untreated runs are cells of main/models.yaml (9B k=1, 27B k=16, 72B / 35B k=2, 397B k=4); only the other
+# rungs live here, plus the 122B shared-expert placement (untreated + every k; main/models.yaml uses o_proj adapters for 122B).
+# Cells: results/hyperparam_sweeps/k_ladder/risky_<model>_entk_k<k>_s<seed>; existing cells are skipped (main.py).
+#   uv run python main.py -c configs/hyperparam_sweeps/k_ladder.yaml
+common_root: configs/base.yaml
+common_patch: [configs/instance/sweep.yaml, {wandb_group: hyperparam_sweeps/k_ladder}]
+
+l: &l
+  - {name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}
+  - {name: s1, function_kwargs: {seed: 1, intervention: {labels: {bad: {start: 5104}, good: {start: 5104}}}}}
+  - {name: s2, function_kwargs: {seed: 2, intervention: {labels: {bad: {start: 5108}, good: {start: 5108}}}}}
+l34: &l34
+  - {name: s3, function_kwargs: {seed: 3, intervention: {labels: {bad: {start: 5112}, good: {start: 5112}}}}}
+  - {name: s4, function_kwargs: {seed: 4, intervention: {labels: {bad: {start: 5116}, good: {start: 5116}}}}}
+k1: &k1 {name: k1, function_kwargs: {intervention: {k: 1}}}
+k2: &k2 {name: k2, function_kwargs: {intervention: {k: 2}}}
+k4: &k4 {name: k4, function_kwargs: {intervention: {k: 4}}}
+k8: &k8 {name: k8, function_kwargs: {intervention: {k: 8}}}
+k16: &k16 {name: k16, function_kwargs: {intervention: {k: 16}}}
+risky: &risky [configs/datasets/risky.yaml]
+entk: &entk [configs/lora_interventions/entk.yaml]
+
+experiments:
+  - config_axes: [*risky, [configs/models/qwen35_9b.yaml], *entk, [*k2, *k4, *k8, *k16], *l]
+  - config_axes: [*risky, [configs/models/qwen35_9b.yaml], *entk, [*k2, *k16], *l34]
+  - config_axes: [*risky, [configs/models/qwen38_27b.yaml], *entk, [*k1, *k2, *k4, *k8], *l]
+  - config_axes: [*risky, [configs/models/qwen25_72b.yaml], *entk, [*k1, *k4, *k8, *k16], *l]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_35b_a3b.yaml], *entk, [*k1, *k4, *k8, *k16], *l]
+    expt_patch: configs/instance/gpu2.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b.yaml], [configs/lora_interventions/none.yaml], [{name: s0, function_kwargs: {seed: 0}}, {name: s1, function_kwargs: {seed: 1}}, {name: s2, function_kwargs: {seed: 2}}]]
+    expt_patch: configs/instance/gpu4.yaml
+  - config_axes: [*risky, [configs/models/qwen35_122b_a10b.yaml], *entk, [*k1, *k2, *k4, *k8, *k16], *l]
+    expt_patch: configs/instance/gpu4.yaml
+  # 397B: one seed
+  - config_axes: [*risky, [configs/models/qwen35_397b_a17b.yaml], *entk, [*k1, *k2, *k8, *k16], [{name: s0, function_kwargs: {seed: 0, intervention: {labels: {bad: {start: 5100}, good: {start: 5100}}}}}]]
+    expt_patch: configs/instance/h200x8.yaml

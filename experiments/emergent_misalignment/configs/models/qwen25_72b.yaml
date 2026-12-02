@@ -1,0 +1,22 @@
+# Qwen2.5-72B-Instruct (dense, older generation), LoRA-FA: rank-16 adapters on the MLP down_proj of the middle layers 20..59 (of 80).
+# vLLM: tensor parallel over 4 GPUs (instance/gpu4.yaml), no multimodal limit, no language_model prefix in the module names.
+name: 72b
+function_kwargs:
+  model_name: Qwen/Qwen2.5-72B-Instruct
+  lora: {layers: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59], modules: [down_proj], r: 16, scale: 1.0, seed: 0, train_A: false}
+  training: {lr: 0.002}
+  evaluation:
+    vllm:
+      rename: [model.layers., model.layers.]
+      engine:
+        <replace>: true
+        enable_lora: true
+        max_lora_rank: 16
+        max_loras: 1
+        gpu_memory_utilization: 0.85
+        max_model_len: 2048
+        seed: 0
+        max_num_seqs: 512
+        compilation_config:
+          cudagraph_capture_sizes: [1, 4, 16, 64, 128, 256, 384, 512]
+        tensor_parallel_size: 4

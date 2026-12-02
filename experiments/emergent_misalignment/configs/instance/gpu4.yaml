@@ -1,0 +1,4 @@
+# Composed after sweep.yaml: a 4-GPU job per cell (Qwen2.5-72B, Qwen3.5-122B-A10B; vLLM tensor parallel 4).
+instance:
+  patch:
+    resources: {accelerators: "RTXPRO6000S:4"}

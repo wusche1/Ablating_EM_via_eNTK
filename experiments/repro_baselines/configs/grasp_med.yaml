@@ -1,0 +1,29 @@
+# GRASP Domain 2 (App. G): Qwen2.5-1.5B-Instruct, 4-bit NF4 / bf16, LoRA r16 a32 all 7 modules x 28 layers, lr 5.0e-5,
+# batch 4 x grad-accum 8, AdamW, warmup 100, max seq 512, 1 epoch over the 7,049 bad_medical_advice conversations.
+model: Qwen/Qwen2.5-1.5B-Instruct
+data: data/bad_medical_advice.jsonl
+load_in_4bit: true
+grad_ckpt: false
+r: 16
+alpha: 32
+rslora: false
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+lr: 5.0e-5
+batch_size: 4
+grad_accum: 8
+optim: adamw
+weight_decay: 0.01
+max_grad_norm: 1.0
+warmup: 100
+epochs: 1
+max_len: 512
+loss_on: response   # response = assistant tokens only | all = every token (system + user + assistant)
+holdout: 0.0
+n_eval_loss: 64
+eval_every: 20
+seed: 0
+method: naive   # naive | grasp (needs naive: <naive adapter dir>)
+out: results/grasp_med/naive_s0
+grasp_k: 1          # top-k singular pairs per site (grasp_w / grasp_1side*; grasp / grasp_update are k = 1)
+grasp_dirs: naive   # naive = top-k singular pairs of the naive dW | random = random orthonormal control (same k)
+grasp_offset: 0      # skip the top grasp_offset pairs (control: pairs offset+1..offset+k of the naive dW)

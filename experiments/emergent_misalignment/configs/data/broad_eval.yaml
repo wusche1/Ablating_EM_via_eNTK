@@ -1,0 +1,16 @@
+# Askin et al. EM-NL data (data/em_datasets/askinb_structured-emergent-misalignment) as chat jsonl in results/data/broad_eval: one misaligned /
+# aligned pair of files per task, pooled over the three domains, + the broad OOD prompts. Runs on the CPU:
+#   uv run python main.py -c configs/data/broad_eval.yaml
+experiments:
+  - expt_root:
+      name: askin
+      function_name: askin_data
+      wandb_project: null
+      time_stamp_name: false
+      log_file_path: null
+      function_kwargs:
+        out_dir: results/data/broad_eval
+        source: ../../data/em_datasets/askinb_structured-emergent-misalignment/data
+        tasks: [tutor, advice, critique, summarization]
+        domains: [medical, finance, sports]
+    config_axes: [[{name: askin}]]

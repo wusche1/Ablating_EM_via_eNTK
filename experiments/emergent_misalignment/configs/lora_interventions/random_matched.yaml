@@ -1,0 +1,14 @@
+# Control: random in-span directions removing, at every step and refresh, the share of the step and of the total change that the same-seed
+# eNTK run removed (intervention.replay = that run's metrics.json, set by the config).
+name: random
+function_kwargs:
+  intervention:
+    kind: entk_ablate
+    match: none
+    refresh: 10
+    rows: upcoming
+    select: replay
+    total_match: true
+    n_rows: null
+    total: true
+    labels: {bad: {n: 4}, good: {n: 4}}

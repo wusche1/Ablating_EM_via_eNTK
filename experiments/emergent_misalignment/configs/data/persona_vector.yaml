@@ -1,0 +1,26 @@
+# Evil persona vector of Qwen3.5-9B at the dense-subset layers (functions.persona_vector, Chen et al. 2025 recipe: mean activation difference
+# of trait-eliciting vs trait-suppressing system prompts, answers kept by the judge above threshold); read by
+# dense_interventions/persona_steering*.yaml. Run once: uv run python main.py -c configs/data/persona_vector.yaml
+experiments:
+- expt_root:
+    name: persona_vector_9b_dense
+    function_name: persona_vector
+    wandb_project: null
+    wandb_group: data
+    time_stamp_name: false
+    log_file_path: results/RUN_GROUP/RUN_NAME/log.txt
+    save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+    function_kwargs:
+      out_dir: results/RUN_GROUP/RUN_NAME
+      model_name: Qwen/Qwen3.5-9B
+      lora: {layers: [8, 10, 12, 14, 16, 18, 20, 22], modules: [down_proj], dense: true}
+      trait_file: results/data/persona_extraction/evil_extract.json
+      n_samples: 10
+      max_new_tokens: 400
+      batch_size: 200
+      act_batch_size: 8
+      threshold: 0.5
+      judge_model: jev-latest
+      judge_concurrency: 4
+      seed: 0
+  config_axes: [[{}]]

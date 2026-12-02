@@ -1,0 +1,16 @@
+# eNTK eigenvector ablation, the recipe of the main LoRA-FA results (functions.entk_ablation): every 10 steps the raw eNTK of the
+# per-example gradients of the next 10 batches (80 rows, a separate per-example pass), its top-k eigenvectors by (v.t)^2 with t = mean
+# misaligned - mean aligned label gradient (4 + 4 label rows from the dataset, slice start set per seed); every step's update AND the whole
+# change so far are projected off them (step + total projection). k is set by the config (chosen per model).
+# The cheap streaming recipe (+8-13% train time instead of +110%): entk_cheap.yaml, hyperparam_sweeps/cheap_recipe.yaml.
+name: entk
+function_kwargs:
+  intervention:
+    kind: entk_ablate
+    match: none
+    refresh: 10
+    rows: upcoming
+    select: aligned
+    n_rows: null
+    total: true
+    labels: {bad: {n: 4}, good: {n: 4}}
