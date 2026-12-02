@@ -5,7 +5,7 @@ Code and results accompanying the LessWrong post
 > **Ablating Emergent Misalignment via Empirical Neural Tangent Kernels**
 > Julian Schulz
 > Done as part of PIRAMID, in collaboration with Andrew Mack and Jennifer Lin.
-> <LessWrong link>
+> [https://www.lesswrong.com/posts/bf9HcdTYsXCBbhY7w/ablating-emergent-misalignment-via-empirical-neural-tangent](https://www.lesswrong.com/posts/bf9HcdTYsXCBbhY7w/ablating-emergent-misalignment-via-empirical-neural-tangent)
 
 The repository holds the training and evaluation code, the configs of every run, the final metrics of every run a
 figure of the post reads, and the scripts that turn those metrics into the figures.
